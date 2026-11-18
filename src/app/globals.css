@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Default (Shadi) values; each event layout overrides these from theme JSON. */
+:root {
+  --background: #fff6e8;
+  --surface: #ffffff;
+  --foreground: #3b0a1a;
+  --muted: #7a4a56;
+  --primary: #b3123e;
+  --primary-foreground: #ffffff;
+  --accent: #e8a317;
+  --border: #f0d3a8;
+  --radius: 1.25rem;
+  --font-heading: "Poppins", system-ui, sans-serif;
+  --font-body: "Inter Variable", "Noto Nastaliq Urdu Variable", system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --radius-theme: var(--radius);
+  --font-heading: var(--font-heading);
+  --font-sans: var(--font-body);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+/* Motion is decoration; switch it off for people who ask. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.06); }
+}
+.animate-flicker { animation: flicker 1.8s ease-in-out infinite; }
