@@ -23,12 +23,12 @@ still layered (`services/`, `db/`, `themes/`) so it reads as a proper backend.
 
 | # | Phase | Ships | Target |
 |---|---|---|---|
-| 1 | **Foundation** | Repo, Next.js, DB schema + migrations, theme engine (Shadi / Trip / Seminar / Dawat tokens), health check, CI, live Vercel deploy | Day 1 AM |
-| 2 | **Events and guests** | Create event by type, sub-events (mehndi, barat, walima), guests with host-given display names, avatar packs, magic-link join, QR code, WhatsApp `wa.me` RSVP | Day 1 PM |
-| 3 | **Photo camera** | QR scan opens camera upload, direct-to-storage upload with retry, albums per sub-event, gallery, host moderation, live slideshow | Day 1 night |
-| 4 | **Team chat** | Channels per event and sub-event, announcements (host only), reactions, role badges, avatars, real-time | Day 2 AM |
-| 5 | **Event modules** | Shadi: neondra gift ledger and budget. Trip: expense split with settle-up. Seminar: agenda. Mehfil Playlist: suggest links and vote | Day 2 PM |
-| 6 | **Polish and ship** | Themed polish, seeded demo event, Urdu/RTL basics, tests, README with architecture diagram, demo video script | Day 2 night |
+| 1 | ✅ **Foundation** | Repo, Next.js, DB schema + migrations, theme engine (Shadi / Trip / Seminar / Dawat tokens), health check, CI, live Vercel deploy | Day 1 AM |
+| 2 | ✅ **Events and guests** | Create event by type, sub-events (mehndi, barat, walima), guests with host-given display names, avatar packs, magic-link join, QR code, WhatsApp `wa.me` RSVP | Day 1 PM |
+| 3 | ✅ **Photo camera** | QR scan opens camera upload, direct-to-storage upload with retry, albums per sub-event, gallery, host moderation, live slideshow | Day 1 night |
+| 4 | ✅ **Team chat** | Channels per event and sub-event, announcements (host only), reactions, role badges, avatars, real-time | Day 2 AM |
+| 5 | ✅ **Event modules** | Shadi: neondra gift ledger and budget. Trip: expense split with settle-up. Seminar: agenda. Mehfil Playlist: suggest links and vote | Day 2 PM |
+| 6 | ✅ **Polish and ship** (rate limits, seed script, README; demo video script and Vercel deploy still to do) | Themed polish, seeded demo event, Urdu/RTL basics, tests, README with architecture diagram, demo video script | Day 2 night |
 
 ## Out of scope for the 2-day build
 

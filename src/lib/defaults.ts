@@ -18,5 +18,9 @@ export const DEFAULT_SUB_EVENTS: Record<EventType, DefaultSubEvent[]> = {
   dawat: [],
 };
 
+export const MAX_PHOTOS_PER_EVENT = 3000;
+export const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
+export const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"] as const;
+
 /** Hard cap on people per event so open self-join cannot be used to flood the database. */
 export const MAX_MEMBERS_PER_EVENT = 500;

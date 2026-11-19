@@ -15,6 +15,20 @@
       "when": 1795019194782,
       "tag": "0001_dazzling_inhumans",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795060870329,
+      "tag": "0002_peaceful_thundra",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795061114191,
+      "tag": "0003_tense_silverclaw",
+      "breakpoints": true
     }
   ]
 }

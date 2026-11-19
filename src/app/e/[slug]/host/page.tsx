@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
 import { Avatar, RoleBadge } from "@/components/avatar";
+import { EventNav } from "@/components/event-nav";
 import { ThemedShell } from "@/components/themed-shell";
 import { RSVP_LABEL } from "@/lib/format";
 import { inviteMessage, whatsappLink } from "@/lib/whatsapp";
@@ -43,6 +44,7 @@ async function HostDashboard({ params }: { params: PageProps<"/e/[slug]/host">["
 
   return (
     <ThemedShell theme={theme}>
+      <EventNav slug={slug} type={event.type} host active="guests" />
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
         <div>
           <Link href={`/e/${slug}`} className="text-sm text-muted underline">

@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "channels_event_kind_uq" ON "channels" USING btree ("event_id","kind") WHERE "channels"."sub_event_id" is null;--> statement-breakpoint
+CREATE UNIQUE INDEX "channels_sub_event_uq" ON "channels" USING btree ("sub_event_id");

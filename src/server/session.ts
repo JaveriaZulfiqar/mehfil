@@ -33,7 +33,7 @@ export async function getViewer(event: Event): Promise<Membership | null> {
   return found.member;
 }
 
-export function isHost(member: Membership | null): member is Membership {
+export function isHost(member: Pick<Membership, "role"> | null | undefined): boolean {
   return member?.role === "owner" || member?.role === "cohost";
 }
 

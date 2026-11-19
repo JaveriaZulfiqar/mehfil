@@ -6,6 +6,7 @@ import { z } from "zod";
 import { addGuestSchema, createEventSchema, rsvpSchema, selfJoinSchema } from "@/lib/validation";
 import { createEvent, getEventBySlug, setJoinOpen } from "@/server/events";
 import { EventFullError, addMember, revokeMember, selfJoin, setRsvp } from "@/server/members";
+import { RateLimitError, callerKey, enforce } from "@/server/rate-limit";
 import {
   ForbiddenError,
   getViewer,
@@ -24,7 +25,9 @@ function firstIssue(error: z.ZodError): string {
 
 /** Turn expected failures into form messages; let unexpected ones surface as real errors. */
 function toFormError(err: unknown): FormState {
-  if (err instanceof ForbiddenError || err instanceof EventFullError) return { error: err.message };
+  if (err instanceof ForbiddenError || err instanceof EventFullError || err instanceof RateLimitError) {
+    return { error: err.message };
+  }
   if (err instanceof Error && err.message === "This event is invite-only") return { error: err.message };
   throw err;
 }
@@ -33,7 +36,15 @@ export async function createEventAction(_prev: FormState, formData: FormData): P
   const parsed = createEventSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: firstIssue(parsed.error) };
 
-  const { event, ownerToken } = await createEvent(parsed.data);
+  // Anyone can create an event, so cap it per network address: 10 an hour is plenty for a real host.
+  let created;
+  try {
+    await enforce(`create:${await callerKey()}`, 10, 3600);
+    created = await createEvent(parsed.data);
+  } catch (err) {
+    return toFormError(err);
+  }
+  const { event, ownerToken } = created;
   await setSessionCookie(event.slug, ownerToken);
   redirect(`/e/${event.slug}/host`);
 }
@@ -48,6 +59,8 @@ export async function selfJoinAction(slug: string, _prev: FormState, formData: F
   if (await getViewer(event)) redirect(`/e/${slug}`);
 
   try {
+    // Open-join events let anyone add a name, so limit how fast one address can fill the guest list.
+    await enforce(`join:${event.id}:${await callerKey()}`, 5, 3600);
     const member = await selfJoin(event, parsed.data.displayName);
     await setSessionCookie(slug, member.inviteToken);
   } catch (err) {

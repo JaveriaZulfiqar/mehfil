@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
 import { Avatar, RoleBadge } from "@/components/avatar";
+import { EventNav } from "@/components/event-nav";
 import { ThemedShell } from "@/components/themed-shell";
 import { formatEventDate, RSVP_LABEL } from "@/lib/format";
 import { getEventBySlug, listSubEvents } from "@/server/events";
@@ -77,6 +78,7 @@ async function EventHome({ params }: { params: PageProps<"/e/[slug]">["params"] 
 
   return (
     <ThemedShell theme={theme}>
+      <EventNav slug={slug} type={event.type} host={isHost(viewer)} active="home" />
       <header
         className="px-4 py-8 text-primary-foreground"
         style={{ background: "linear-gradient(135deg, var(--primary), var(--accent))" }}
@@ -134,7 +136,9 @@ async function EventHome({ params }: { params: PageProps<"/e/[slug]">["params"] 
         {subEvents.length > 0 ? (
           <section aria-labelledby="sub-h">
             <h2 id="sub-h" className="font-semibold">
-              Programme
+              <Link href={`/e/${slug}/programme`} className="underline-offset-2 hover:underline">
+                Programme →
+              </Link>
             </h2>
             <ul className="mt-2 flex flex-wrap gap-2">
               {subEvents.map((s) => {
