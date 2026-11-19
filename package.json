@@ -11,6 +11,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "setup:storage": "tsx --env-file=.env.local scripts/setup-storage.ts",
     "seed:demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
     "test:db": "RUN_DB_TESTS=1 vitest run tests/db"
   },

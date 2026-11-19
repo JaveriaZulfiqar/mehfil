@@ -16,6 +16,7 @@ Next.js 16 (App Router, TypeScript) · Tailwind v4 · Supabase Postgres + Storag
 npm install
 cp .env.example .env.local     # fill in the Supabase values (see the comments in the file)
 npm run db:migrate             # create the tables
+npm run setup:storage          # create the private photo bucket (once per Supabase project)
 npm run seed:demo              # optional: four populated events (shadi, trip, seminar, dawat), prints host links
 npm run dev                    # http://localhost:3000
 ```
