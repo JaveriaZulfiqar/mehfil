@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -44,6 +45,8 @@ export const events = pgTable(
     type: eventTypeEnum("type").notNull(),
     location: text("location"),
     startsAt: timestamp("starts_at", { withTimezone: true }),
+    /** When true, anyone with the event QR/link can join by typing a name (seminars, trips). */
+    joinOpen: boolean("join_open").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("events_slug_uq").on(t.slug)],

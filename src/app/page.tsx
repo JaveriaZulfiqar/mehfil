@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ThemePreview } from "./theme-preview";
 
 export default function Home() {
@@ -15,9 +16,16 @@ export default function Home() {
         </p>
       </div>
 
+      <Link
+        href="/create"
+        className="rounded-full bg-primary px-6 py-3 text-lg font-semibold text-primary-foreground shadow transition hover:opacity-90"
+      >
+        Create an event
+      </Link>
+
       <ThemePreview />
 
-      <p className="text-sm text-muted">Phase 1 of 6: foundation. Events and guests are next.</p>
+      <p className="text-sm text-muted">Phase 2 of 6: events and guests. Photos and chat are next.</p>
     </main>
   );
 }

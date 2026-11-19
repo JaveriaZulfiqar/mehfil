@@ -1,0 +1,1 @@
+ALTER TABLE "events" ADD COLUMN "join_open" boolean DEFAULT true NOT NULL;
