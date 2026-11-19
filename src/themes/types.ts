@@ -31,6 +31,9 @@ export interface ThemeColors {
   border: string;
 }
 
+/** The four jingle-truck colours of a theme. Used for bands, bunting, flowers and illustrations. */
+export type Palette = [string, string, string, string];
+
 export interface Theme {
   key: ThemeKey;
   eventType: EventType;
@@ -39,6 +42,8 @@ export interface Theme {
   /** Human label, Urdu. */
   labelUrdu: string;
   colors: ThemeColors;
+  /** Bright truck-art colours, decoration only (never used for text). */
+  palette: Palette;
   /** CSS font-family stacks. */
   fonts: { heading: string; body: string };
   /** Corner radius in rem. */

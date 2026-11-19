@@ -36,10 +36,32 @@ describe("themes", () => {
     }
   });
 
-  it("keeps muted text readable on cards (3:1 minimum for secondary text)", () => {
+  it("keeps muted text readable on cards (WCAG AA 4.5:1)", () => {
     for (const theme of Object.values(THEMES)) {
-      expect(contrast(theme.colors.muted, theme.colors.surface)).toBeGreaterThanOrEqual(3);
+      expect(contrast(theme.colors.muted, theme.colors.surface)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe("truck-art palette", () => {
+  it("gives every theme four valid colours and a white page", () => {
+    for (const theme of Object.values(THEMES)) {
+      expect(theme.palette).toHaveLength(4);
+      for (const c of theme.palette) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(theme.colors.background.toLowerCase()).toBe("#ffffff");
+    }
+  });
+
+  it("keeps dark text readable on the accent colour used for badges", () => {
+    for (const theme of Object.values(THEMES)) {
+      expect(contrast(theme.colors.foreground, theme.colors.accent)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("exposes the palette as CSS variables", () => {
+    const vars = themeToCssVars(THEMES.trip);
+    expect(vars["--c1"]).toBe(THEMES.trip.palette[0]);
+    expect(vars["--c4"]).toBe(THEMES.trip.palette[3]);
   });
 });
 

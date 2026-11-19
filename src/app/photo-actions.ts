@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { friendlyError } from "@/server/errors";
-import { confirmUpload, removePhoto, startUpload, type UploadTicket } from "@/server/photos";
+import { confirmUpload, removePhoto, setCaption, startUpload, toggleLike, type UploadTicket } from "@/server/photos";
 import { requireViewer } from "@/server/session";
 
 const startSchema = z.object({
@@ -49,6 +49,29 @@ export async function removePhotoAction(slug: string, photoId: string): Promise<
   try {
     const { event, viewer } = await requireViewer(slug);
     await removePhoto(event, viewer, photoId);
+    revalidatePath(`/e/${slug}/photos`);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+export async function likePhotoAction(slug: string, photoId: string): Promise<SimpleResult> {
+  if (!z.string().uuid().safeParse(photoId).success) return { ok: false, error: "Invalid request" };
+  try {
+    const { event, viewer } = await requireViewer(slug);
+    await toggleLike(event, viewer, photoId);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyError(err) };
+  }
+}
+
+export async function captionPhotoAction(slug: string, photoId: string, caption: string): Promise<SimpleResult> {
+  if (!z.string().uuid().safeParse(photoId).success || typeof caption !== "string") return { ok: false, error: "Invalid request" };
+  try {
+    const { event, viewer } = await requireViewer(slug);
+    await setCaption(event, viewer, photoId, caption);
     revalidatePath(`/e/${slug}/photos`);
     return { ok: true };
   } catch (err) {

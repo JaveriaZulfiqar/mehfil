@@ -27,6 +27,7 @@ export function ChatRoom({
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [replyTo, setReplyTo] = useState<MessageView | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
 
@@ -68,10 +69,11 @@ export function ChatRoom({
     if (!body || sending) return;
     setSending(true);
     setError(null);
-    const res = await sendMessageAction(slug, channelId, body);
+    const res = await sendMessageAction(slug, channelId, body, replyTo?.id ?? null);
     setSending(false);
     if (!res.ok) return setError(res.error);
     setDraft("");
+    setReplyTo(null);
     stickToBottom.current = true;
     await load();
   }
@@ -108,6 +110,11 @@ export function ChatRoom({
                 {m.sender ? <RoleBadge role={m.sender.role} /> : null}
                 <span className="text-xs text-muted">{time(m.createdAt)}</span>
               </p>
+              {m.replyTo ? (
+                <p dir="auto" className="mb-1 truncate rounded-md border-l-4 border-[var(--c2)] bg-black/5 px-2 py-0.5 text-xs text-muted">
+                  <strong>{m.replyTo.senderName}</strong>: {m.replyTo.snippet}
+                </p>
+              ) : null}
               {m.deleted ? (
                 <p className="text-sm italic text-muted">This message was deleted</p>
               ) : (
@@ -135,6 +142,11 @@ export function ChatRoom({
                       </button>
                     );
                   })}
+                  {canPost ? (
+                    <button type="button" onClick={() => setReplyTo(m)} className="ml-1 rounded-full px-2 py-0.5 text-xs text-muted hover:text-foreground">
+                      ↩ Reply
+                    </button>
+                  ) : null}
                   {m.canDelete ? (
                     <button
                       type="button"
@@ -155,6 +167,17 @@ export function ChatRoom({
         <p role="alert" className="border-t border-border px-3 py-1 text-sm text-red-700">
           {error}
         </p>
+      ) : null}
+
+      {replyTo ? (
+        <div className="flex items-center gap-2 border-t border-border bg-black/5 px-3 py-1 text-xs">
+          <span dir="auto" className="min-w-0 flex-1 truncate">
+            Replying to <strong>{replyTo.sender?.name ?? "Former guest"}</strong>: {replyTo.body.slice(0, 80)}
+          </span>
+          <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply" className="font-bold">
+            ✕
+          </button>
+        </div>
       ) : null}
 
       {canPost ? (

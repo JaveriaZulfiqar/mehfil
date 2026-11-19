@@ -9,11 +9,17 @@ export type ChatResult = { ok: true } | { ok: false; error: string };
 
 const id = z.string().uuid();
 
-export async function sendMessageAction(slug: string, channelId: string, body: string): Promise<ChatResult> {
+export async function sendMessageAction(
+  slug: string,
+  channelId: string,
+  body: string,
+  replyToId: string | null = null,
+): Promise<ChatResult> {
   if (!id.safeParse(channelId).success || typeof body !== "string") return { ok: false, error: "Invalid message" };
+  if (replyToId !== null && !id.safeParse(replyToId).success) return { ok: false, error: "Invalid message" };
   try {
     const { event, viewer } = await requireViewer(slug);
-    await postMessage(event, viewer, channelId, body);
+    await postMessage(event, viewer, channelId, body, replyToId);
     return { ok: true };
   } catch (err) {
     return { ok: false, error: friendlyError(err) };

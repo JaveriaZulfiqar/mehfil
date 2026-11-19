@@ -55,10 +55,28 @@ export const addGuestSchema = z.object({
     .transform((s) => (s ? s : null)),
 });
 
+export const updateEventSchema = createEventSchema.omit({ type: true, ownerName: true });
+
+export const updateMemberSchema = z.object({
+  memberId: z.string().uuid(),
+  displayName: cleanText(60),
+  phone: optionalText(24),
+  role: z.enum(["guest", "cohost", "photographer", "speaker", "volunteer"]),
+  side: z
+    .enum(["bride", "groom", ""])
+    .optional()
+    .transform((s) => (s ? s : null)),
+});
+
+export const listItemSchema = z.object({ title: cleanText(80) });
+export const questionSchema = z.object({ body: cleanText(300) });
+
 export const selfJoinSchema = z.object({ displayName: cleanText(60) });
 
 export const rsvpSchema = z.object({ rsvp: z.enum(["yes", "no", "maybe"]) });
 
+export type UpdateEventInput = z.output<typeof updateEventSchema>;
+export type UpdateMemberInput = z.output<typeof updateMemberSchema>;
 export type CreateEventInput = z.output<typeof createEventSchema>;
 export type AddGuestInput = z.output<typeof addGuestSchema>;
 

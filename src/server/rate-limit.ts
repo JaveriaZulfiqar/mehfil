@@ -14,7 +14,7 @@ export class RateLimitError extends Error {
  * One atomic upsert, so concurrent requests cannot both slip under the limit.
  */
 export async function hit(key: string, windowSeconds: number): Promise<number> {
-  const rows = await getDb().execute<{ count: number }>(sql`
+  const result = await getDb().execute<{ count: number }>(sql`
     insert into rate_limits (key, window_start, count)
     values (${key}, now(), 1)
     on conflict (key) do update set
@@ -24,7 +24,7 @@ export async function hit(key: string, windowSeconds: number): Promise<number> {
                    then 1 else rate_limits.count + 1 end
     returning count
   `);
-  return Number(rows[0]?.count ?? 1);
+  return Number(result.rows[0]?.count ?? 1);
 }
 
 /** Throws RateLimitError once `key` has been used more than `limit` times in the window. */

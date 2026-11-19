@@ -1,18 +1,21 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
 import { Avatar, RoleBadge } from "@/components/avatar";
-import { EventNav } from "@/components/event-nav";
-import { ThemedShell } from "@/components/themed-shell";
-import { RSVP_LABEL } from "@/lib/format";
+import { EventFrame } from "@/components/event-frame";
+import { RSVP_LABEL, toPkInput } from "@/lib/format";
 import { inviteMessage, whatsappLink } from "@/lib/whatsapp";
-import { getEventBySlug } from "@/server/events";
 import { listHostMembers } from "@/server/members";
-import { getSiteUrl, getViewer, isHost } from "@/server/session";
-import { resolveTheme } from "@/themes";
+import { loadHostPage } from "@/server/page-context";
+import { getSiteUrl } from "@/server/session";
 import { addGuestAction, revokeMemberAction, toggleJoinOpenAction } from "../../../actions";
+import {
+  deleteEventAction,
+  restoreMemberAction,
+  rotateLinkAction,
+  updateEventAction,
+  updateMemberAction,
+} from "../../../extra-actions";
 
 export default function HostPage({ params }: PageProps<"/e/[slug]/host">) {
   return (
@@ -27,14 +30,9 @@ const field =
 
 async function HostDashboard({ params }: { params: PageProps<"/e/[slug]/host">["params"] }) {
   const { slug } = await params;
-  const event = await getEventBySlug(slug);
-  if (!event) notFound();
-
-  const theme = resolveTheme(event.type);
-  const viewer = await getViewer(event);
-
   // Non-hosts get the same response as a missing page, so the host area is not discoverable.
-  if (!isHost(viewer)) notFound();
+  const ctx = await loadHostPage(slug);
+  const { event, viewer } = ctx;
 
   const [members, siteUrl] = await Promise.all([listHostMembers(event.id), getSiteUrl()]);
   const eventUrl = `${siteUrl}/e/${slug}`;
@@ -43,19 +41,7 @@ async function HostDashboard({ params }: { params: PageProps<"/e/[slug]/host">["
   const coming = active.filter((m) => m.rsvp === "yes").length;
 
   return (
-    <ThemedShell theme={theme}>
-      <EventNav slug={slug} type={event.type} host active="guests" />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-        <div>
-          <Link href={`/e/${slug}`} className="text-sm text-muted underline">
-            ← {event.name}
-          </Link>
-          <h1 className="mt-1 font-[family-name:var(--font-heading)] text-3xl font-bold">Guests</h1>
-          <p className="text-muted">
-            {active.length} people · {coming} coming
-          </p>
-        </div>
-
+    <EventFrame ctx={ctx} active="guests" title="Guests" urdu="مہمان" subtitle={`${active.length} people · ${coming} coming`}>
         <section className="grid gap-4 rounded-[var(--radius)] border border-border bg-surface p-4 sm:grid-cols-[auto_1fr]">
           {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL, nothing to optimise */}
           <img src={qr} alt={`QR code that opens ${event.name}`} width={160} height={160} className="rounded-lg" />
@@ -175,14 +161,102 @@ async function HostDashboard({ params }: { params: PageProps<"/e/[slug]/host">["
                           Revoke
                         </button>
                       </form>
+                      <form action={rotateLinkAction.bind(null, slug)}>
+                        <input type="hidden" name="memberId" value={m.id} />
+                        <button type="submit" title="Replace this link; the old one stops working" className="rounded-full border border-border px-3 py-1 text-xs">
+                          New link
+                        </button>
+                      </form>
                     </div>
+                  ) : null}
+                  {revoked && m.role !== "owner" ? (
+                    <form action={restoreMemberAction.bind(null, slug)} className="mt-2">
+                      <input type="hidden" name="memberId" value={m.id} />
+                      <button type="submit" className="rounded-full border border-border px-3 py-1 text-xs">
+                        Restore access
+                      </button>
+                    </form>
+                  ) : null}
+                  {m.role !== "owner" ? (
+                    <details className="mt-2">
+                      <summary className="text-xs font-semibold text-primary">Edit {m.displayName}</summary>
+                      <ActionForm action={updateMemberAction.bind(null, slug)} submitLabel="Save changes" className="mt-2">
+                        <input type="hidden" name="memberId" value={m.id} />
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <label className="text-xs font-medium">
+                            Name
+                            <input name="displayName" required maxLength={60} defaultValue={m.displayName} className={field} />
+                          </label>
+                          <label className="text-xs font-medium">
+                            WhatsApp number
+                            <input name="phone" inputMode="tel" maxLength={24} defaultValue={m.phone ?? ""} className={field} />
+                          </label>
+                          <label className="text-xs font-medium">
+                            Role
+                            <select name="role" defaultValue={m.role} className={field}>
+                              <option value="guest">Guest</option>
+                              <option value="cohost">Co-host</option>
+                              <option value="photographer">Photographer</option>
+                              <option value="speaker">Speaker</option>
+                              <option value="volunteer">Volunteer</option>
+                            </select>
+                          </label>
+                          {event.type === "shadi" ? (
+                            <label className="text-xs font-medium">
+                              Side
+                              <select name="side" defaultValue={m.side ?? ""} className={field}>
+                                <option value="">Not set</option>
+                                <option value="bride">Bride side</option>
+                                <option value="groom">Groom side</option>
+                              </select>
+                            </label>
+                          ) : null}
+                        </div>
+                      </ActionForm>
+                    </details>
                   ) : null}
                 </li>
               );
             })}
           </ul>
         </section>
-      </main>
-    </ThemedShell>
+
+        <section aria-labelledby="settings-h" className="rounded-[var(--radius)] border border-border bg-surface p-4">
+          <h2 id="settings-h" className="font-semibold">
+            Event details
+          </h2>
+          <ActionForm action={updateEventAction.bind(null, slug)} submitLabel="Save details" className="mt-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-sm font-medium sm:col-span-2">
+                Event name
+                <input name="name" required maxLength={80} defaultValue={event.name} className={field} />
+              </label>
+              <label className="text-sm font-medium">
+                Date and time (Pakistan time)
+                <input name="startsAt" type="datetime-local" defaultValue={toPkInput(event.startsAt)} className={field} />
+              </label>
+              <label className="text-sm font-medium">
+                Location
+                <input name="location" maxLength={120} defaultValue={event.location ?? ""} className={field} />
+              </label>
+            </div>
+          </ActionForm>
+        </section>
+
+        {viewer.role === "owner" ? (
+          <section aria-labelledby="danger-h" className="rounded-[var(--radius)] border-2 !border-red-300 bg-white p-4">
+            <h2 id="danger-h" className="font-semibold text-red-800">
+              Delete this event
+            </h2>
+            <p className="text-sm text-muted">
+              This permanently removes every guest, photo, message and record. It cannot be undone. Type the event name
+              to confirm.
+            </p>
+            <ActionForm action={deleteEventAction.bind(null, slug)} submitLabel="Delete forever" className="mt-3">
+              <input name="confirm" required autoComplete="off" placeholder={event.name} aria-label="Type the event name to confirm" className={field} />
+            </ActionForm>
+          </section>
+        ) : null}
+    </EventFrame>
   );
 }

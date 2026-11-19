@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 import type { Event, Membership } from "@/db/schema";
 import { isValidSlug, isValidToken } from "@/lib/ids";
 import { getEventBySlug } from "./events";
+import { ForbiddenError } from "./forbidden";
 import { getMemberByToken } from "./members";
 
 const NINETY_DAYS = 60 * 60 * 24 * 90;
@@ -23,6 +24,12 @@ export async function setSessionCookie(slug: string, token: string): Promise<voi
   });
 }
 
+/** Forget this browser's identity for an event (used after leaving or deleting it). */
+export async function clearSessionCookie(slug: string): Promise<void> {
+  const jar = await cookies();
+  jar.delete(sessionCookieName(slug));
+}
+
 /** The member this browser is acting as inside `event`, or null. Revoked links resolve to null. */
 export async function getViewer(event: Event): Promise<Membership | null> {
   const jar = await cookies();
@@ -37,11 +44,7 @@ export function isHost(member: Pick<Membership, "role"> | null | undefined): boo
   return member?.role === "owner" || member?.role === "cohost";
 }
 
-export class ForbiddenError extends Error {
-  constructor(message = "Not allowed") {
-    super(message);
-  }
-}
+export { ForbiddenError };
 
 /** Server Functions are reachable by direct POST, so every one re-checks who is calling. */
 export async function requireViewer(slug: string): Promise<{ event: Event; viewer: Membership }> {

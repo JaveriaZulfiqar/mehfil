@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
-import { EventNav } from "@/components/event-nav";
-import { ThemedShell } from "@/components/themed-shell";
+import { EventFrame } from "@/components/event-frame";
 import { loadMemberPage } from "@/server/page-context";
 import { listTracks } from "@/server/playlist";
 import { addTrackAction, removeTrackAction, voteTrackAction } from "../../../plan-actions";
@@ -16,17 +15,12 @@ export default function PlaylistPage(props: PageProps<"/e/[slug]/playlist">) {
 
 async function Playlist({ params }: PageProps<"/e/[slug]/playlist">) {
   const { slug } = await params;
-  const { event, theme, viewer, isHost } = await loadMemberPage(slug);
+  const ctx = await loadMemberPage(slug);
+  const { event, viewer } = ctx;
   const tracks = await listTracks(event, viewer);
 
   return (
-    <ThemedShell theme={theme}>
-      <EventNav slug={slug} type={event.type} host={isHost} active="playlist" />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-        <div>
-          <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold">Playlist</h1>
-          <p className="text-muted">Everyone adds songs, everyone votes. The most-voted songs rise to the top.</p>
-        </div>
+    <EventFrame ctx={ctx} active="playlist" title="Playlist" urdu="گانے" subtitle="Everyone adds songs, everyone votes. The most-voted rise to the top.">
 
         <section className="rounded-[var(--radius)] border border-border bg-surface p-4">
           <h2 className="font-semibold">Add a song</h2>
@@ -110,7 +104,6 @@ async function Playlist({ params }: PageProps<"/e/[slug]/playlist">) {
             ))}
           </ol>
         </section>
-      </main>
-    </ThemedShell>
+    </EventFrame>
   );
 }

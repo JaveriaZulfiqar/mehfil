@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChatRoom } from "@/components/chat-room";
-import { EventNav } from "@/components/event-nav";
-import { ThemedShell } from "@/components/themed-shell";
+import { EventFrame } from "@/components/event-frame";
 import { canPost, ensureChannels } from "@/server/chat";
 import { loadMemberPage } from "@/server/page-context";
 
@@ -17,15 +16,14 @@ export default function ChatPage(props: PageProps<"/e/[slug]/chat">) {
 async function Chat({ params, searchParams }: PageProps<"/e/[slug]/chat">) {
   const { slug } = await params;
   const { c } = await searchParams;
-  const { event, theme, viewer, isHost } = await loadMemberPage(slug);
+  const ctx = await loadMemberPage(slug);
+  const { event, viewer } = ctx;
 
   const channels = await ensureChannels(event);
   const active = channels.find((ch) => ch.id === c) ?? channels[0];
 
   return (
-    <ThemedShell theme={theme}>
-      <EventNav slug={slug} type={event.type} host={isHost} active="chat" />
-      <main className="mx-auto max-w-3xl space-y-3 px-4 py-4">
+    <EventFrame ctx={{ ...ctx, unreadChat: false }} active="chat" title="Chat" urdu="بات چیت" subtitle="Everyone in one place, no phone numbers shown">
         <ul className="flex gap-2 overflow-x-auto pb-1" aria-label="Channels">
           {channels.map((ch) => (
             <li key={ch.id} className="shrink-0">
@@ -47,7 +45,6 @@ async function Chat({ params, searchParams }: PageProps<"/e/[slug]/chat">) {
           realtimeKey={active.realtimeKey}
           canPost={canPost(active, viewer)}
         />
-      </main>
-    </ThemedShell>
+    </EventFrame>
   );
 }

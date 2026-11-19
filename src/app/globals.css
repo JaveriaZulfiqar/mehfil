@@ -2,16 +2,22 @@
 
 /* Default (Shadi) values; each event layout overrides these from theme JSON. */
 :root {
-  --background: #fff6e8;
+  /* The look is bright and painted; keep it identical on devices set to dark mode. */
+  color-scheme: light;
+  --background: #ffffff;
   --surface: #ffffff;
-  --foreground: #3b0a1a;
-  --muted: #7a4a56;
-  --primary: #b3123e;
+  --foreground: #2b0610;
+  --muted: #6b3b45;
+  --primary: #c8102e;
   --primary-foreground: #ffffff;
-  --accent: #e8a317;
-  --border: #f0d3a8;
+  --accent: #ffb400;
+  --border: #f6c7a8;
+  --c1: #c8102e;
+  --c2: #ffb400;
+  --c3: #d6247a;
+  --c4: #0a9b4b;
   --radius: 1.25rem;
-  --font-heading: "Poppins", system-ui, sans-serif;
+  --font-heading: "Baloo 2", "Poppins", system-ui, sans-serif;
   --font-body: "Inter Variable", "Noto Nastaliq Urdu Variable", system-ui, sans-serif;
 }
 
@@ -35,6 +41,67 @@ body {
   font-family: var(--font-body);
 }
 
+h1, h2, h3 {
+  font-family: var(--font-heading);
+}
+
+/* Urdu reads better a little larger, and Nastaliq needs more line height. */
+:lang(ur) {
+  font-family: "Noto Nastaliq Urdu Variable", var(--font-body);
+  line-height: 2;
+}
+
+/* ---------- Jingle-truck art ---------- */
+
+/* A band of the theme's four colours, like the painted stripe along a truck. */
+.truck-band {
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--c1) 0 28px,
+    var(--c2) 28px 56px,
+    var(--c3) 56px 84px,
+    var(--c4) 84px 112px
+  );
+}
+
+/* Hanging scalloped bunting (jhalar) along the bottom edge of a header. */
+.jhalar {
+  height: 16px;
+  background:
+    radial-gradient(circle at 14px 0, var(--c2) 13px, transparent 14px) 0 0 / 28px 16px repeat-x,
+    radial-gradient(circle at 0 0, var(--c3) 13px, transparent 14px) 0 0 / 56px 16px repeat-x;
+}
+
+/* The header wash: theme colour with a field of tiny painted flowers. */
+.hero-art {
+  position: relative;
+  color: var(--primary-foreground);
+  background:
+    radial-gradient(circle at 12px 12px, color-mix(in srgb, var(--c2) 70%, transparent) 3px, transparent 4px) 0 0 / 36px 36px,
+    radial-gradient(circle at 30px 30px, color-mix(in srgb, var(--c3) 60%, transparent) 2.5px, transparent 3.5px) 0 0 / 36px 36px,
+    linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--c3)));
+}
+
+/* Cards get the painted-panel look: a bold border and a hard offset shadow. */
+.bg-surface.border-border {
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--primary) 32%, white);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 80%, white);
+}
+
+/* Soft colour wash for sections that should stand out from the white page. */
+.wash {
+  background: color-mix(in srgb, var(--accent) 12%, white);
+}
+
+/* Buttons feel pressable. */
+button:not(:disabled), [role="tab"], summary { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Motion is decoration; switch it off for people who ask. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -51,3 +118,23 @@ body {
   50% { opacity: 0.8; transform: scale(1.06); }
 }
 .animate-flicker { animation: flicker 1.8s ease-in-out infinite; }
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.animate-sway { animation: sway 4s ease-in-out infinite; transform-origin: 50% 100%; }
+
+@keyframes drive {
+  0% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  100% { transform: translateX(-6px); }
+}
+.animate-drive { animation: drive 5s ease-in-out infinite; }
+
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(6px); }
+  50% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+.animate-steam { animation: steam 2.6s ease-in-out infinite; }

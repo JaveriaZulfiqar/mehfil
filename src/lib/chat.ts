@@ -31,6 +31,8 @@ export interface MessageView {
   createdAt: string;
   deleted: boolean;
   sender: { id: string; name: string; role: string; avatar: AvatarSpec } | null;
+  /** The message this one answers, shown as a quote above it. */
+  replyTo: { id: string; senderName: string; snippet: string } | null;
   reactions: ReactionCount[];
   canDelete: boolean;
 }

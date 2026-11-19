@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { listMessages } from "@/server/chat";
+import { listMessages, markChatSeen } from "@/server/chat";
 import { getEventBySlug } from "@/server/events";
 import { ForbiddenError, getViewer } from "@/server/session";
 
@@ -15,6 +15,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string; 
 
   try {
     const messages = await listMessages(event, viewer, channelId);
+    // The viewer has this channel open, so everything up to now counts as seen.
+    await markChatSeen(viewer);
     return NextResponse.json({ messages }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     if (err instanceof ForbiddenError) return NextResponse.json({ error: "Not found" }, { status: 404 });

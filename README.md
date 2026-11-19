@@ -3,7 +3,7 @@
 **Ek QR, poori mehfil.** One home for any Pakistani gathering: shadi, trip, seminar or family dawat. Full-quality
 photos from everyone, team chat without sharing phone numbers, the schedule and the hisaab, all themed to the occasion.
 
-> Status: all six phases are built and tested locally; not deployed yet. See [docs/PLAN.md](docs/PLAN.md) for the phases and
+> Status: feature-complete and tested locally (unit tests, database integration tests, CI); deploy it to Vercel with the variables in `.env.example`. See [docs/PLAN.md](docs/PLAN.md) for the phases and
 > the stack and limits.
 
 ## Stack
@@ -16,12 +16,13 @@ Next.js 16 (App Router, TypeScript) · Tailwind v4 · Supabase Postgres + Storag
 npm install
 cp .env.example .env.local     # fill in the Supabase values (see the comments in the file)
 npm run db:migrate             # create the tables
-npm run seed:demo              # optional: a populated shadi and trip, prints host links
+npm run seed:demo              # optional: four populated events (shadi, trip, seminar, dawat), prints host links
 npm run dev                    # http://localhost:3000
 ```
 
 ```bash
 npm run lint && npm run typecheck && npm test && npm run build
+npm run test:db     # integration tests against the real database (needs DATABASE_URL; cleans up after itself)
 ```
 
 Database migrations (once `DATABASE_URL` is set):
@@ -42,6 +43,10 @@ npm run db:migrate
 | Hisaab | Trip: shared expenses with the fewest-payments settle-up |
 | Playlist | Paste Spotify or YouTube links, vote, play in place |
 | Programme | Timed schedule, with per-function colours for a wedding |
+| Lists | Packing list (trip), who-brings-what (dawat), host-only to-do (any event) |
+| Q&A | Seminar: ask the speakers, upvote, host marks answered |
+| Host tools | Edit or restore guests, replace a link, edit event details, delete an event |
+| App | Installable PWA with an offline page; truck-art themes on a white base for all four event types |
 
 ## How it fits together
 

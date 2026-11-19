@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
-import { EventNav } from "@/components/event-nav";
-import { ThemedShell } from "@/components/themed-shell";
+import { EventFrame } from "@/components/event-frame";
 import { formatPkr } from "@/lib/money";
 import { getHisaab } from "@/server/expenses";
 import { loadMemberPage } from "@/server/page-context";
@@ -21,7 +20,8 @@ const field =
 
 async function Expenses({ params }: PageProps<"/e/[slug]/expenses">) {
   const { slug } = await params;
-  const { event, theme, viewer, isHost } = await loadMemberPage(slug);
+  const ctx = await loadMemberPage(slug);
+  const { event, viewer, isHost } = ctx;
   if (event.type !== "trip") notFound();
 
   const hisaab = await getHisaab(event, viewer);
@@ -30,17 +30,7 @@ async function Expenses({ params }: PageProps<"/e/[slug]/expenses">) {
   const payers = isHost ? hisaab.people : hisaab.people.filter((p) => p.id === viewer.id);
 
   return (
-    <ThemedShell theme={theme}>
-      <EventNav slug={slug} type={event.type} host={isHost} active="expenses" />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-        <div>
-          <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold">
-            Hisaab <span lang="ur">حساب</span>
-          </h1>
-          <p className="text-muted">
-            Who paid for what, and who should pay whom to be even. Total spent: <strong>{formatPkr(hisaab.totalPkr)}</strong>
-          </p>
-        </div>
+    <EventFrame ctx={ctx} active="expenses" title="Hisaab" urdu="حساب" subtitle={`Who paid for what, and who pays whom. Total spent: ${formatPkr(hisaab.totalPkr)}`}>
 
         <section aria-labelledby="settle-h" className="rounded-[var(--radius)] border border-border bg-surface p-4">
           <h2 id="settle-h" className="font-semibold">
@@ -140,7 +130,6 @@ async function Expenses({ params }: PageProps<"/e/[slug]/expenses">) {
             ))}
           </ul>
         </section>
-      </main>
-    </ThemedShell>
+    </EventFrame>
   );
 }

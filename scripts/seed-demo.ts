@@ -1,5 +1,5 @@
 /**
- * Creates two realistic demo events (a shadi and a trip) in the database named by DATABASE_URL, so a
+ * Creates four realistic demo events (shadi, trip, seminar, dawat) in the database named by DATABASE_URL, so a
  * reviewer can click around a populated app. Run with: npm run seed:demo
  * It only ever adds new events; it never touches existing ones.
  */
@@ -10,7 +10,9 @@ import { addExpense } from "../src/server/expenses";
 import { addBudgetItem, addGift } from "../src/server/ledger";
 import { addMember, getMemberByToken, setRsvp } from "../src/server/members";
 import { ensureChannels, postMessage } from "../src/server/chat";
+import { addListItem, toggleClaim } from "../src/server/lists";
 import { addTrack } from "../src/server/playlist";
+import { askQuestion } from "../src/server/questions";
 import { addSubEvent } from "../src/server/programme";
 import type { Event, Membership } from "../src/db/schema";
 
@@ -109,12 +111,65 @@ async function seedTrip() {
   console.log(`  Host link (owner):  ${SITE}/j/${created.ownerToken}`);
 }
 
+async function seedSeminar() {
+  const created = await createEvent({
+    name: "AI & Cloud Seminar 2027",
+    type: "seminar",
+    location: "COMSATS Islamabad, Auditorium",
+    startsAt: at(21, 10),
+    ownerName: "Organiser Hira",
+  });
+  const { event, owner } = await ownerOf(created.ownerToken);
+  await addMember(event, { displayName: "Dr. Asad", phone: null, role: "speaker", side: null });
+  const students = [];
+  for (const displayName of ["Fatima", "Hamza", "Noor"]) students.push(await addMember(event, { displayName, phone: null, role: "guest", side: null }));
+
+  await addSubEvent(event, { name: "Keynote", startsAt: at(21, 10), endsAt: at(21, 11), description: "Hall A", themeKey: null });
+  await addSubEvent(event, { name: "Workshop: Deploying on AWS", startsAt: at(21, 11), endsAt: at(21, 13), description: "Bring a laptop", themeKey: null });
+
+  await askQuestion(event, students[0], "Will the slides be shared after the keynote?");
+  await askQuestion(event, students[1], "How do we get started with cloud as a fresh graduate?");
+  await askQuestion(event, students[2], "Is there a certificate for attendance?");
+  await addListItem(event, owner, "Print name badges");
+  const channels = await ensureChannels(event);
+  const general = channels.find((c) => c.kind === "general")!;
+  await postMessage(event, owner, general.id, "Welcome everyone! Registration opens at 9:30.");
+
+  console.log(`\nSeminar: ${SITE}/e/${event.slug}`);
+  console.log(`  Host link (owner):  ${SITE}/j/${created.ownerToken}`);
+}
+
+async function seedDawat() {
+  const created = await createEvent({
+    name: "Eid Milan Dawat",
+    type: "dawat",
+    location: "Nani's house, Rawalpindi",
+    startsAt: at(7, 14),
+    ownerName: "Ammi",
+  });
+  const { event, owner } = await ownerOf(created.ownerToken);
+  const khala = await addMember(event, { displayName: "Khala Rubina", phone: null, role: "guest", side: null });
+  await addMember(event, { displayName: "Chachu Kamran", phone: null, role: "guest", side: null });
+
+  await addListItem(event, owner, "Chicken biryani");
+  await addListItem(event, owner, "Kheer");
+  await addListItem(event, owner, "Raita and salad");
+  await addListItem(event, owner, "Chai and kahwa");
+  const [first] = await (await import("../src/server/lists")).getList(event, owner);
+  if (first) await toggleClaim(event, khala, first.id);
+
+  console.log(`\nDawat: ${SITE}/e/${event.slug}`);
+  console.log(`  Host link (owner):  ${SITE}/j/${created.ownerToken}`);
+}
+
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set (run via npm run seed:demo)");
   const before = (await getDb().select({ id: events.id }).from(events)).length;
   await seedShadi();
   await seedTrip();
-  console.log(`\nDone. Events in database: ${before} -> ${before + 2}`);
+  await seedSeminar();
+  await seedDawat();
+  console.log(`\nDone. Events in database: ${before} -> ${before + 4}`);
 }
 
 main()

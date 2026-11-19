@@ -1,6 +1,6 @@
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { memberships, photos, subEvents, type AvatarSpec, type Event, type Membership } from "@/db/schema";
+import { memberships, photoLikes, photos, subEvents, type AvatarSpec, type Event, type Membership } from "@/db/schema";
 import { ALLOWED_PHOTO_TYPES, MAX_PHOTO_BYTES, MAX_PHOTOS_PER_EVENT } from "@/lib/defaults";
 import { ForbiddenError, isHost } from "./session";
 import { enforce } from "./rate-limit";
@@ -22,8 +22,13 @@ export interface PhotoView {
   uploaderName: string;
   uploaderAvatar: AvatarSpec | null;
   subEventId: string | null;
+  caption: string | null;
+  likes: number;
+  likedByMe: boolean;
   createdAt: string;
   canDelete: boolean;
+  /** The uploader and hosts may edit the caption. */
+  canCaption: boolean;
 }
 
 /** Reserve a photo row and hand the browser two one-time signed upload URLs (original + thumbnail). */
@@ -120,6 +125,9 @@ export async function listPhotos(
       subEventId: photos.subEventId,
       uploaderId: photos.uploaderId,
       createdAt: photos.createdAt,
+      caption: photos.caption,
+      likes: sql<number>`(select count(*)::int from photo_likes l where l.photo_id = ${photos.id})`,
+      likedByMe: sql<boolean>`exists (select 1 from photo_likes l where l.photo_id = ${photos.id} and l.membership_id = ${viewer.id})`,
       uploaderName: memberships.displayName,
       uploaderAvatar: memberships.avatar,
     })
@@ -147,8 +155,12 @@ export async function listPhotos(
         uploaderName: r.uploaderName ?? "Former guest",
         uploaderAvatar: r.uploaderAvatar,
         subEventId: r.subEventId,
+        caption: r.caption,
+        likes: r.likes,
+        likedByMe: r.likedByMe,
         createdAt: r.createdAt.toISOString(),
         canDelete: host || r.uploaderId === viewer.id,
+        canCaption: host || r.uploaderId === viewer.id,
       },
     ];
   });
@@ -168,4 +180,35 @@ export async function removePhoto(event: Event, viewer: Membership, photoId: str
     .storage.from(PHOTO_BUCKET)
     .remove([originalPath(event.id, photoId), thumbPath(event.id, photoId)]);
   await db.delete(photos).where(inArray(photos.id, [photoId]));
+}
+
+/** Heart / un-heart a photo. One like per person. */
+export async function toggleLike(event: Event, viewer: Membership, photoId: string): Promise<void> {
+  await enforce(`like:${viewer.id}`, 200, 600);
+  const db = getDb();
+  const [photo] = await db
+    .select({ id: photos.id })
+    .from(photos)
+    .where(and(eq(photos.id, photoId), eq(photos.eventId, event.id), eq(photos.status, "ready")))
+    .limit(1);
+  if (!photo) throw new ForbiddenError("Unknown photo");
+  const removed = await db
+    .delete(photoLikes)
+    .where(and(eq(photoLikes.photoId, photoId), eq(photoLikes.membershipId, viewer.id)))
+    .returning({ id: photoLikes.photoId });
+  if (removed.length === 0) await db.insert(photoLikes).values({ photoId, membershipId: viewer.id }).onConflictDoNothing();
+}
+
+/** Add or clear a caption. The uploader and hosts only. */
+export async function setCaption(event: Event, viewer: Membership, photoId: string, caption: string): Promise<void> {
+  const db = getDb();
+  const [photo] = await db
+    .select()
+    .from(photos)
+    .where(and(eq(photos.id, photoId), eq(photos.eventId, event.id)))
+    .limit(1);
+  if (!photo) throw new ForbiddenError("Unknown photo");
+  if (!isHost(viewer) && photo.uploaderId !== viewer.id) throw new ForbiddenError("Only the person who took it, or a host, can caption this");
+  const clean = caption.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+  await db.update(photos).set({ caption: clean || null }).where(eq(photos.id, photoId));
 }

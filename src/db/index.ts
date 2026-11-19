@@ -1,28 +1,36 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "./schema";
 
+/**
+ * Why node-postgres and not postgres.js: with the Supabase pooler, postgres.js 4.x stopped dispatching queued
+ * queries once more queries were waiting than the pool had connections (12 concurrent requests on a pool of 3
+ * hung forever). node-postgres queues correctly.
+ */
 function create(url: string) {
-  const client = postgres(url, {
-    // Required for pooled/serverless Postgres URLs (transaction mode has no prepared statements).
-    prepare: false,
-    // A small pool, not a single connection: if one socket is silently dropped by a NAT or the
-    // pooler, queries on the other connections keep working instead of all queueing behind it.
-    max: 3,
-    // Idle sockets get silently dropped, so close them ourselves quickly; the next query then
-    // opens a fresh connection instead of hanging on a dead one until the OS gives up (~1 min).
-    idle_timeout: 5,
-    max_lifetime: 60 * 5,
-    connect_timeout: 10,
-    // Skips the extra type-lookup query on connect (we use no array columns); recommended for poolers.
-    fetch_types: false,
+  const local = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url);
+  const pool = new Pool({
+    connectionString: url,
+    // Supabase's pooler presents a certificate signed by Supabase's own CA, which Node does not trust by default.
+    // The connection is still encrypted. Local development databases are left alone.
+    ssl: local ? undefined : { rejectUnauthorized: false },
+    // A small pool: one serverless instance should not hog the pooler's connections.
+    max: 5,
+    // Drop idle sockets quickly so a frozen or NAT-dropped one is never reused.
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 10_000,
+    // Fail a stuck query instead of hanging the page for a minute.
+    query_timeout: 20_000,
+    keepAlive: true,
   });
-  return drizzle(client, { schema });
+  // An error on an idle client (for example the pooler restarting) must not crash the process.
+  pool.on("error", (err) => console.error("database pool error:", err.message));
+  return drizzle(pool, { schema });
 }
 
 type Db = ReturnType<typeof create>;
 
-// Keep one client per server process, including across dev hot reloads.
+// Keep one pool per server process, including across dev hot reloads.
 const globalForDb = globalThis as unknown as { __mehfilDb?: Db };
 
 /** Lazy so `next build` never needs a database. Throws only when actually used. */

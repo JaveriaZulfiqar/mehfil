@@ -53,7 +53,7 @@ export function ThemePreview() {
             aria-selected={t === type}
             onClick={() => setType(t)}
             className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
-              t === type ? "bg-foreground text-background" : "bg-transparent hover:bg-black/5"
+              t === type ? "border-[var(--primary)] bg-[var(--primary)] text-white" : "bg-white hover:bg-black/5"
             }`}
           >
             {THEMES[t].label} <span lang="ur">{THEMES[t].labelUrdu}</span>
@@ -65,14 +65,11 @@ export function ThemePreview() {
       <section
         aria-label={`${theme.label} preview`}
         style={themeToCssVars(theme) as CSSProperties}
-        className="mt-5 overflow-hidden rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--background)] text-[var(--foreground)] shadow-xl"
+        className="mt-5 overflow-hidden rounded-[var(--radius)] border-4 border-[var(--primary)] bg-white text-[var(--foreground)] shadow-[5px_5px_0_var(--accent)]"
       >
         <header
-          className="px-5 py-4 text-[var(--primary-foreground)]"
-          style={{
-            background: `linear-gradient(135deg, var(--primary), var(--accent))`,
-            fontFamily: "var(--font-heading)",
-          }}
+          className="hero-art px-5 py-4"
+          style={{ fontFamily: "var(--font-heading)" }}
         >
           <p className="text-xs uppercase tracking-widest opacity-90">
             {theme.label} · <span lang="ur">{theme.labelUrdu}</span>

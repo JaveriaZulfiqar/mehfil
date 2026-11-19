@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
-import { EventNav } from "@/components/event-nav";
-import { ThemedShell } from "@/components/themed-shell";
+import { EventFrame } from "@/components/event-frame";
 import { formatPkr, summarizeGifts } from "@/lib/money";
 import { listGifts } from "@/server/ledger";
 import { loadHostPage } from "@/server/page-context";
@@ -21,24 +20,15 @@ const field =
 
 async function Gifts({ params }: PageProps<"/e/[slug]/gifts">) {
   const { slug } = await params;
-  const { event, theme } = await loadHostPage(slug);
+  const ctx = await loadHostPage(slug);
+  const { event } = ctx;
   if (event.type !== "shadi") notFound();
 
   const gifts = await listGifts(event.id);
   const summary = summarizeGifts(gifts);
 
   return (
-    <ThemedShell theme={theme}>
-      <EventNav slug={slug} type={event.type} host active="gifts" />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-        <div>
-          <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold">
-            Neondra <span lang="ur">نیوندرا</span>
-          </h1>
-          <p className="text-muted">
-            The family&apos;s private record of who gave what, so it can be returned properly. Only hosts can see this page.
-          </p>
-        </div>
+    <EventFrame ctx={ctx} active="gifts" title="Neondra" urdu="نیوندرا" subtitle="Who gave what, so it can be returned properly. Hosts only.">
 
         <section aria-label="Totals" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label="Cash received" value={formatPkr(summary.cashReceived)} />
@@ -157,8 +147,7 @@ async function Gifts({ params }: PageProps<"/e/[slug]/gifts">) {
             ))}
           </ul>
         </section>
-      </main>
-    </ThemedShell>
+    </EventFrame>
   );
 }
 

@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
-import { EventNav } from "@/components/event-nav";
-import { ThemedShell } from "@/components/themed-shell";
+import { EventFrame } from "@/components/event-frame";
 import { formatPkr, summarizeBudget } from "@/lib/money";
 import { listBudget } from "@/server/ledger";
 import { loadHostPage } from "@/server/page-context";
@@ -23,20 +22,15 @@ const CATEGORIES = ["Venue", "Catering", "Decor", "Photography", "Clothes", "Jew
 
 async function Budget({ params }: PageProps<"/e/[slug]/budget">) {
   const { slug } = await params;
-  const { event, theme } = await loadHostPage(slug);
+  const ctx = await loadHostPage(slug);
+  const { event } = ctx;
   if (event.type !== "shadi") notFound();
 
   const items = await listBudget(event.id);
   const summary = summarizeBudget(items);
 
   return (
-    <ThemedShell theme={theme}>
-      <EventNav slug={slug} type={event.type} host active="budget" />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-        <div>
-          <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold">Budget</h1>
-          <p className="text-muted">Estimates against what was really paid. Only hosts can see this page.</p>
-        </div>
+    <EventFrame ctx={ctx} active="budget" title="Budget" urdu="بجٹ" subtitle="Estimates against what was really paid. Hosts only.">
 
         <section aria-label="Totals" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label="Estimated" value={formatPkr(summary.estimated)} />
@@ -168,8 +162,7 @@ async function Budget({ params }: PageProps<"/e/[slug]/budget">) {
             ))}
           </ul>
         </section>
-      </main>
-    </ThemedShell>
+    </EventFrame>
   );
 }
 

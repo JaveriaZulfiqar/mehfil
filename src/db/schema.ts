@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -101,6 +102,8 @@ export const memberships = pgTable(
     inviteToken: text("invite_token").notNull(),
     avatar: jsonb("avatar").$type<AvatarSpec>().notNull(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    /** When this person last opened the chat; used for the "new messages" dot. */
+    chatSeenAt: timestamp("chat_seen_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -129,9 +132,19 @@ export const photos = pgTable(
     width: integer("width"),
     height: integer("height"),
     bytes: integer("bytes"),
+    caption: text("caption"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("photos_event_created_idx").on(t.eventId, t.createdAt)],
+).enableRLS();
+
+export const photoLikes = pgTable(
+  "photo_likes",
+  {
+    photoId: uuid("photo_id").notNull().references(() => photos.id, { onDelete: "cascade" }),
+    membershipId: uuid("membership_id").notNull().references(() => memberships.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.photoId, t.membershipId] })],
 ).enableRLS();
 
 /* ---------- Phase 4: chat ---------- */
@@ -163,6 +176,8 @@ export const messages = pgTable(
     channelId: uuid("channel_id").notNull().references(() => channels.id, { onDelete: "cascade" }),
     senderId: uuid("sender_id").references(() => memberships.id, { onDelete: "set null" }),
     body: text("body").notNull(),
+    /** The message this one answers (a quoted reply). Cleared if that message is ever hard-deleted. */
+    replyToId: uuid("reply_to_id").references((): AnyPgColumn => messages.id, { onDelete: "set null" }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -272,6 +287,50 @@ export const trackVotes = pgTable(
   (t) => [primaryKey({ columns: [t.trackId, t.membershipId] })],
 ).enableRLS();
 
+/* ---------- Event-type extras ---------- */
+
+export const listKindEnum = pgEnum("list_kind", ["packing", "dish", "todo"]);
+
+/** Shared checklists: packing list (trip), who-brings-which-dish (dawat), host to-dos (shadi, seminar). */
+export const listItems = pgTable(
+  "list_items",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+    kind: listKindEnum("kind").notNull(),
+    title: text("title").notNull(),
+    /** Who has taken it on ("I'll bring the biryani"). */
+    assigneeId: uuid("assignee_id").references(() => memberships.id, { onDelete: "set null" }),
+    done: boolean("done").notNull().default(false),
+    createdById: uuid("created_by_id").references(() => memberships.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("list_items_event_idx").on(t.eventId, t.kind)],
+).enableRLS();
+
+/** Seminar Q&A: attendees ask, everyone upvotes, hosts mark questions answered. */
+export const questions = pgTable(
+  "questions",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+    askerId: uuid("asker_id").references(() => memberships.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    answered: boolean("answered").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("questions_event_idx").on(t.eventId, t.createdAt)],
+).enableRLS();
+
+export const questionVotes = pgTable(
+  "question_votes",
+  {
+    questionId: uuid("question_id").notNull().references(() => questions.id, { onDelete: "cascade" }),
+    membershipId: uuid("membership_id").notNull().references(() => memberships.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.questionId, t.membershipId] })],
+).enableRLS();
+
 /* ---------- Phase 6: abuse protection ---------- */
 
 /** Fixed-window counters, e.g. "create-event:<ip hash>". Cheap and good enough for a small app. */
@@ -288,3 +347,5 @@ export type Gift = typeof gifts.$inferSelect;
 export type BudgetItem = typeof budgetItems.$inferSelect;
 export type Expense = typeof expenses.$inferSelect;
 export type PlaylistTrack = typeof playlistTracks.$inferSelect;
+export type ListItem = typeof listItems.$inferSelect;
+export type Question = typeof questions.$inferSelect;

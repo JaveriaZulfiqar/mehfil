@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
-import { EventNav } from "@/components/event-nav";
-import { ThemedShell } from "@/components/themed-shell";
+import { EventFrame } from "@/components/event-frame";
 import { formatEventDate } from "@/lib/format";
 import { listSubEvents } from "@/server/events";
 import { loadMemberPage } from "@/server/page-context";
@@ -28,7 +27,8 @@ const WHAT: Record<string, { noun: string; example: string }> = {
 
 async function Programme({ params }: PageProps<"/e/[slug]/programme">) {
   const { slug } = await params;
-  const { event, theme, isHost } = await loadMemberPage(slug);
+  const ctx = await loadMemberPage(slug);
+  const { event, theme, isHost } = ctx;
   const items = await listSubEvents(event.id);
   const what = WHAT[event.type] ?? WHAT.dawat;
 
@@ -36,10 +36,7 @@ async function Programme({ params }: PageProps<"/e/[slug]/programme">) {
   const canPickColours = event.type === "shadi";
 
   return (
-    <ThemedShell theme={theme}>
-      <EventNav slug={slug} type={event.type} host={isHost} active="programme" />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold">Programme</h1>
+    <EventFrame ctx={ctx} active="programme" title="Programme" urdu="پروگرام" subtitle="What happens when">
 
         {items.length === 0 ? (
           <p className="rounded-[var(--radius)] border border-dashed border-border p-6 text-center text-muted">
@@ -127,7 +124,6 @@ async function Programme({ params }: PageProps<"/e/[slug]/programme">) {
             </ActionForm>
           </section>
         ) : null}
-      </main>
-    </ThemedShell>
+    </EventFrame>
   );
 }

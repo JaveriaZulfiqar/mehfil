@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { EventNav } from "@/components/event-nav";
+import { EventFrame } from "@/components/event-frame";
 import { PhotoGrid } from "@/components/photo-grid";
 import { PhotoUploader } from "@/components/photo-uploader";
-import { ThemedShell } from "@/components/themed-shell";
 import { listSubEvents } from "@/server/events";
 import { loadMemberPage } from "@/server/page-context";
 import { listPhotos } from "@/server/photos";
@@ -19,7 +18,8 @@ export default function PhotosPage(props: PageProps<"/e/[slug]/photos">) {
 async function Photos({ params, searchParams }: PageProps<"/e/[slug]/photos">) {
   const { slug } = await params;
   const { album } = await searchParams;
-  const { event, theme, viewer, isHost } = await loadMemberPage(slug);
+  const ctx = await loadMemberPage(slug);
+  const { event, viewer } = ctx;
 
   const albums = await listSubEvents(event.id);
   const albumId = typeof album === "string" && albums.some((a) => a.id === album) ? album : null;
@@ -27,15 +27,9 @@ async function Photos({ params, searchParams }: PageProps<"/e/[slug]/photos">) {
 
   const chip = "rounded-full border px-3 py-1 text-sm font-medium";
   return (
-    <ThemedShell theme={theme}>
-      <EventNav slug={slug} type={event.type} host={isHost} active="photos" />
-      <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h1 className="font-[family-name:var(--font-heading)] text-2xl font-bold">Photos</h1>
-            <p className="text-sm text-muted">{photos.length} shown · {event.name}</p>
-          </div>
-          <Link href={`/e/${slug}/slideshow`} className="rounded-full border border-border px-4 py-2 text-sm font-medium">
+    <EventFrame ctx={ctx} active="photos" title="Photos" urdu="تصاویر" subtitle={`${photos.length} shown · ${event.name}`}>
+        <div className="flex justify-end">
+          <Link href={`/e/${slug}/slideshow`} className="rounded-full border-2 border-primary px-4 py-2 text-sm font-semibold text-primary">
             ▶ Slideshow wall
           </Link>
         </div>
@@ -64,8 +58,7 @@ async function Photos({ params, searchParams }: PageProps<"/e/[slug]/photos">) {
           </div>
         ) : null}
 
-        <PhotoGrid slug={slug} photos={photos} />
-      </main>
-    </ThemedShell>
+        <PhotoGrid slug={slug} photos={photos} eventName={event.name} />
+    </EventFrame>
   );
 }

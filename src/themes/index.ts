@@ -1,7 +1,7 @@
 import { THEMES } from "./themes";
 import type { EventType, Theme, ThemeKey } from "./types";
 
-export type { AvatarPackKey, EventType, MotionPreset, Theme, ThemeKey } from "./types";
+export type { AvatarPackKey, EventType, MotionPreset, Palette, Theme, ThemeKey } from "./types";
 export { THEMES };
 
 export const EVENT_TYPES: EventType[] = ["shadi", "trip", "seminar", "dawat"];
@@ -39,6 +39,10 @@ export function themeToCssVars(theme: Theme): Record<`--${string}`, string> {
     "--primary-foreground": c.primaryForeground,
     "--accent": c.accent,
     "--border": c.border,
+    "--c1": theme.palette[0],
+    "--c2": theme.palette[1],
+    "--c3": theme.palette[2],
+    "--c4": theme.palette[3],
     "--radius": `${theme.radius}rem`,
     "--font-heading": theme.fonts.heading,
     "--font-body": theme.fonts.body,

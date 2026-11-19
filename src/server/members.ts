@@ -4,7 +4,9 @@ import { events, memberships, type AvatarSpec, type Event, type Membership } fro
 import { generateAvatar } from "@/lib/avatar";
 import { MAX_MEMBERS_PER_EVENT } from "@/lib/defaults";
 import { isValidToken, newInviteToken } from "@/lib/ids";
-import type { AddGuestInput } from "@/lib/validation";
+import { AVATAR_PACKS } from "@/lib/avatar";
+import type { AddGuestInput, UpdateMemberInput } from "@/lib/validation";
+import { ForbiddenError } from "./forbidden";
 import { THEMES } from "@/themes";
 
 /** What every member of an event may see about another member. No phone, no token. */
@@ -125,4 +127,51 @@ export async function revokeMember(eventId: string, memberId: string): Promise<v
     .where(
       and(eq(memberships.id, memberId), eq(memberships.eventId, eventId), ne(memberships.role, "owner")),
     );
+}
+
+/** Host edits a guest's name, role, side or phone. The owner cannot be edited here, so a host cannot lock themselves out. */
+export async function updateMember(event: Event, input: UpdateMemberInput): Promise<void> {
+  const db = getDb();
+  const [target] = await db
+    .select()
+    .from(memberships)
+    .where(and(eq(memberships.id, input.memberId), eq(memberships.eventId, event.id)))
+    .limit(1);
+  if (!target) throw new ForbiddenError("Unknown guest");
+  if (target.role === "owner") throw new ForbiddenError("The host account cannot be changed here");
+  await db
+    .update(memberships)
+    .set({
+      displayName: input.displayName,
+      phone: input.phone,
+      role: input.role,
+      side: event.type === "shadi" ? input.side : null,
+    })
+    .where(eq(memberships.id, target.id));
+}
+
+/** Give a revoked guest their access back. */
+export async function restoreMember(eventId: string, memberId: string): Promise<void> {
+  await getDb()
+    .update(memberships)
+    .set({ revokedAt: null })
+    .where(and(eq(memberships.id, memberId), eq(memberships.eventId, eventId)));
+}
+
+/** Replace a guest's personal link (for example if it was shared by mistake). The old link stops working at once. */
+export async function rotateInviteToken(eventId: string, memberId: string): Promise<void> {
+  await getDb()
+    .update(memberships)
+    .set({ inviteToken: newInviteToken() })
+    .where(and(eq(memberships.id, memberId), eq(memberships.eventId, eventId), ne(memberships.role, "owner")));
+}
+
+/** Let a member pick their own avatar from their event's pack ("dress-up"). */
+export async function setMyAvatar(viewer: Membership, emoji: string): Promise<void> {
+  const pack = viewer.avatar.pack;
+  if (!AVATAR_PACKS[pack]?.includes(emoji)) throw new ForbiddenError("Pick one of the avatars shown");
+  await getDb()
+    .update(memberships)
+    .set({ avatar: { ...viewer.avatar, parts: { ...viewer.avatar.parts, emoji } } })
+    .where(eq(memberships.id, viewer.id));
 }
