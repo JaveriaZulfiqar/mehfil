@@ -44,11 +44,20 @@ describe("themes", () => {
 });
 
 describe("truck-art palette", () => {
-  it("gives every theme four valid colours and a white page", () => {
+  it("gives every theme four valid colours, white controls and a vivid backdrop", () => {
     for (const theme of Object.values(THEMES)) {
       expect(theme.palette).toHaveLength(4);
       for (const c of theme.palette) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
       expect(theme.colors.background.toLowerCase()).toBe("#ffffff");
+      expect(theme.colors.backdrop).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(theme.colors.backdrop.toLowerCase()).not.toBe("#ffffff");
+    }
+  });
+
+  it("keeps text readable straight on the backdrop (WCAG AA 4.5:1)", () => {
+    for (const theme of Object.values(THEMES)) {
+      expect(contrast(theme.colors.foreground, theme.colors.backdrop)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(theme.colors.muted, theme.colors.backdrop)).toBeGreaterThanOrEqual(4.5);
     }
   });
 

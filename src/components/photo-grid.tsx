@@ -5,6 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { captionPhotoAction, likePhotoAction, removePhotoAction } from "@/app/photo-actions";
 import { Avatar } from "@/components/avatar";
 import type { PhotoView } from "@/server/photos";
+import { Icon } from "@/components/icons";
 
 const ZIP_BATCH = 40;
 
@@ -77,7 +78,7 @@ export function PhotoGrid({ slug, photos, eventName }: { slug: string; photos: P
   if (photos.length === 0) {
     return (
       <p className="rounded-[var(--radius)] border-2 border-dashed border-border p-8 text-center text-muted">
-        No photos yet. Be the first to add one! 📸
+        No photos yet. Be the first to add one!
       </p>
     );
   }
@@ -92,7 +93,9 @@ export function PhotoGrid({ slug, photos, eventName }: { slug: string; photos: P
           disabled={zipState !== null && !zipState.startsWith("Download failed")}
           className="rounded-full border-2 border-primary px-4 py-1.5 text-sm font-semibold text-primary disabled:opacity-60"
         >
-          ⬇ Download all ({photos.length})
+          <span className="inline-flex items-center gap-1.5">
+            <Icon name="download" size={16} /> Download all ({photos.length})
+          </span>
         </button>
       </div>
       {zipState ? (
@@ -115,7 +118,9 @@ export function PhotoGrid({ slug, photos, eventName }: { slug: string; photos: P
             </button>
             {p.likes > 0 ? (
               <span className="pointer-events-none absolute bottom-1 left-1 rounded-full bg-white/90 px-1.5 py-0.5 text-xs font-semibold text-foreground shadow">
-                ❤️ {p.likes}
+                <span className="inline-flex items-center gap-1">
+                  <Icon name="heart" size={12} filled className="text-red-600" /> {p.likes}
+                </span>
               </span>
             ) : null}
           </li>
@@ -144,7 +149,9 @@ export function PhotoGrid({ slug, photos, eventName }: { slug: string; photos: P
                   aria-pressed={open.likedByMe}
                   className="rounded-full border-2 border-border px-3 py-1 text-sm font-semibold aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                 >
-                  {open.likedByMe ? "❤️" : "🤍"} {open.likes}
+                  <span className="inline-flex items-center gap-1">
+                    <Icon name="heart" size={16} filled={open.likedByMe} className={open.likedByMe ? "" : "text-red-600"} /> {open.likes}
+                  </span>
                 </button>
               </div>
 

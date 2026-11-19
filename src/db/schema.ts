@@ -102,6 +102,8 @@ export const memberships = pgTable(
     inviteToken: text("invite_token").notNull(),
     avatar: jsonb("avatar").$type<AvatarSpec>().notNull(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    /** Set when the person left the mehfil themselves (they are also revoked, so the old link stops working). */
+    leftAt: timestamp("left_at", { withTimezone: true }),
     /** When this person last opened the chat; used for the "new messages" dot. */
     chatSeenAt: timestamp("chat_seen_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

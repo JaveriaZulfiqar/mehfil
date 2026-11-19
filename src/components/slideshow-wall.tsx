@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { PhotoView } from "@/server/photos";
+import { Icon } from "./icons";
 
 const SLIDE_MS = 6000;
 const REFRESH_MS = 15000;
@@ -57,10 +58,14 @@ export function SlideshowWall({ slug, title }: { slug: string; title: string }) 
           // eslint-disable-next-line @next/next/no-img-element -- private signed URL
           <img key={current.id} src={current.originalUrl} alt={`Photo by ${current.uploaderName}`} className="absolute inset-0 h-full w-full object-contain" />
         ) : (
-          <p className="grid h-full place-items-center text-xl opacity-70">Waiting for the first photo… 📸</p>
+          <p className="grid h-full place-items-center text-xl opacity-70">Waiting for the first photo…</p>
         )}
       </div>
-      {current ? <p className="px-5 py-3 text-center text-lg">📷 {current.uploaderName}</p> : null}
+      {current ? (
+        <p className="flex items-center justify-center gap-2 px-5 py-3 text-center text-lg">
+          <Icon name="camera" size={20} /> {current.uploaderName}
+        </p>
+      ) : null}
     </div>
   );
 }

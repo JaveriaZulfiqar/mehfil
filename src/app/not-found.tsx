@@ -3,7 +3,7 @@ import { HeroArt, Jhalar, TruckBand } from "@/components/truck-art";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="backdrop-art min-h-screen">
       <TruckBand />
       <header className="hero-art px-4 py-10 text-center">
         <HeroArt type="trip" className="mx-auto h-28 w-44" />

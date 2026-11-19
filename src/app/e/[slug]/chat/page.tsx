@@ -4,6 +4,7 @@ import { ChatRoom } from "@/components/chat-room";
 import { EventFrame } from "@/components/event-frame";
 import { canPost, ensureChannels } from "@/server/chat";
 import { loadMemberPage } from "@/server/page-context";
+import { Icon } from "@/components/icons";
 
 export default function ChatPage(props: PageProps<"/e/[slug]/chat">) {
   return (
@@ -32,8 +33,10 @@ async function Chat({ params, searchParams }: PageProps<"/e/[slug]/chat">) {
                 aria-current={ch.id === active.id ? "true" : undefined}
                 className="block rounded-full border border-border px-3 py-1 text-sm font-medium aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground"
               >
-                {ch.kind === "announcement" ? "📣 " : "# "}
-                {ch.name}
+                <span className="inline-flex items-center gap-1">
+                  <Icon name={ch.kind === "announcement" ? "megaphone" : "hash"} size={14} />
+                  {ch.name}
+                </span>
               </Link>
             </li>
           ))}

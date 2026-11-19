@@ -4,6 +4,7 @@ import { EventFrame } from "@/components/event-frame";
 import { loadMemberPage } from "@/server/page-context";
 import { listTracks } from "@/server/playlist";
 import { addTrackAction, removeTrackAction, voteTrackAction } from "../../../plan-actions";
+import { Icon } from "@/components/icons";
 
 export default function PlaylistPage(props: PageProps<"/e/[slug]/playlist">) {
   return (
@@ -51,8 +52,8 @@ async function Playlist({ params }: PageProps<"/e/[slug]/playlist">) {
                     // eslint-disable-next-line @next/next/no-img-element -- small external artwork from an allow-listed host
                     <img src={t.thumbnailUrl} alt="" width={48} height={48} className="size-12 rounded-md object-cover" referrerPolicy="no-referrer" />
                   ) : (
-                    <span aria-hidden="true" className="grid size-12 place-items-center rounded-md bg-border text-xl">
-                      🎵
+                    <span aria-hidden="true" className="grid size-12 place-items-center rounded-md bg-primary text-primary-foreground">
+                      <Icon name="music" size={22} />
                     </span>
                   )}
                   <div className="min-w-0 flex-1">
@@ -72,7 +73,9 @@ async function Playlist({ params }: PageProps<"/e/[slug]/playlist">) {
                       aria-label={`${t.voted ? "Remove your vote from" : "Vote for"} ${t.title}`}
                       className="rounded-full border border-border px-3 py-1.5 text-sm font-semibold aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                     >
-                      👍 {t.votes}
+                      <span className="inline-flex items-center gap-1">
+                        <Icon name="thumb" size={15} filled={t.voted} /> {t.votes}
+                      </span>
                     </button>
                   </form>
                 </div>

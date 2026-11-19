@@ -5,6 +5,7 @@ import { deleteMessageAction, reactAction, sendMessageAction } from "@/app/chat-
 import { Avatar, RoleBadge } from "@/components/avatar";
 import { chatTopic, MAX_MESSAGE_LENGTH, REACTIONS, type MessageView } from "@/lib/chat";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
+import { Icon } from "./icons";
 
 const POLL_MS = 10_000;
 
@@ -98,7 +99,7 @@ export function ChatRoom({
       >
         {!loaded ? <p className="text-center text-sm text-muted">Loading messages…</p> : null}
         {loaded && messages.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted">No messages yet. Say salam! 👋</p>
+          <p className="py-10 text-center text-sm text-muted">No messages yet. Say salam!</p>
         ) : null}
 
         {messages.map((m) => (
@@ -175,7 +176,7 @@ export function ChatRoom({
             Replying to <strong>{replyTo.sender?.name ?? "Former guest"}</strong>: {replyTo.body.slice(0, 80)}
           </span>
           <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply" className="font-bold">
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
       ) : null}

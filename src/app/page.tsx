@@ -1,33 +1,35 @@
 import { Suspense, type CSSProperties } from "react";
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/icons";
 import { HeroArt, Jhalar, TruckBand } from "@/components/truck-art";
 import { EVENT_TYPES, THEMES, themeToCssVars } from "@/themes";
 import { ThemePreview } from "./theme-preview";
 
-const FEATURES = [
-  { icon: "📸", title: "Photos, full quality", text: "Everyone uploads straight from their phone camera. No WhatsApp squashing. Live slideshow for the screen." },
-  { icon: "💬", title: "Chat without numbers", text: "Guests appear by the name the family uses, with a cartoon avatar. Phone numbers stay with the host." },
-  { icon: "🎁", title: "Neondra and hisaab", text: "Wedding gift ledger and budget, or trip expenses with who-pays-whom settle-up." },
-  { icon: "🎵", title: "Shared playlist", text: "Paste a Spotify or YouTube link, everyone votes, the best songs rise." },
-  { icon: "📱", title: "Installs like an app", text: "Open the QR, add to home screen. Works on any phone, nothing to download from a store." },
-  { icon: "🔒", title: "Private by default", text: "Personal magic links, host-only tools, revocable access. No accounts to make." },
+const FEATURES: { icon: IconName; title: string; text: string }[] = [
+  { icon: "camera", title: "Photos, full quality", text: "Everyone uploads straight from their phone camera. No WhatsApp squashing. Live slideshow for the screen." },
+  { icon: "chat", title: "Chat without numbers", text: "Guests appear by the name the family uses, with a cartoon avatar. Phone numbers stay with the host." },
+  { icon: "gift", title: "Neondra and hisaab", text: "Wedding gift ledger and budget, or trip expenses with who-pays-whom settle-up." },
+  { icon: "music", title: "Shared playlist", text: "Paste a Spotify or YouTube link, everyone votes, the best songs rise." },
+  { icon: "phone", title: "Installs like an app", text: "Open the QR, add to home screen. Works on any phone, nothing to download from a store." },
+  { icon: "lock", title: "Private by default", text: "Personal magic links, host-only tools, revocable access. No accounts to make." },
 ];
 
 /** Reads the query string, which is request-time data, so it lives inside its own Suspense boundary. */
 async function DeletedNotice({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const sp = await searchParams;
   const deleted = typeof sp.deleted === "string" ? sp.deleted.slice(0, 80) : null;
-  if (!deleted) return null;
+  const left = typeof sp.left === "string" ? sp.left.slice(0, 80) : null;
+  if (!deleted && !left) return null;
   return (
-    <p role="status" className="mx-auto mt-4 max-w-md rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-foreground">
-      “{deleted}” was deleted.
+    <p role="status" className="mx-auto mt-4 max-w-md rounded-full bg-white px-4 py-2 text-sm font-semibold text-foreground">
+      {deleted ? <>“{deleted}” was deleted.</> : <>You left “{left}”.</>}
     </p>
   );
 }
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="backdrop-art min-h-screen">
       <TruckBand />
       <header className="hero-art px-4 pb-8 pt-10 text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.3em] opacity-95">
@@ -93,9 +95,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <li key={f.title} className="bg-surface border-border rounded-[var(--radius)] p-4">
-                <p aria-hidden="true" className="text-3xl">
-                  {f.icon}
-                </p>
+                <span className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-[2px_2px_0_var(--accent)]">
+                  <Icon name={f.icon} size={22} />
+                </span>
                 <h3 className="mt-1 text-lg font-bold">{f.title}</h3>
                 <p className="text-sm text-muted">{f.text}</p>
               </li>

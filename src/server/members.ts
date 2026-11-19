@@ -15,7 +15,7 @@ export type PublicMember = Pick<Membership, "id" | "displayName" | "role" | "sid
 };
 
 /** What hosts see: also the private contact number and the magic-link token. */
-export type HostMember = PublicMember & Pick<Membership, "phone" | "inviteToken" | "revokedAt">;
+export type HostMember = PublicMember & Pick<Membership, "phone" | "inviteToken" | "revokedAt" | "leftAt">;
 
 export class EventFullError extends Error {
   constructor() {
@@ -109,6 +109,7 @@ export async function listHostMembers(eventId: string): Promise<HostMember[]> {
       phone: memberships.phone,
       inviteToken: memberships.inviteToken,
       revokedAt: memberships.revokedAt,
+      leftAt: memberships.leftAt,
     })
     .from(memberships)
     .where(eq(memberships.eventId, eventId))
@@ -154,8 +155,21 @@ export async function updateMember(event: Event, input: UpdateMemberInput): Prom
 export async function restoreMember(eventId: string, memberId: string): Promise<void> {
   await getDb()
     .update(memberships)
-    .set({ revokedAt: null })
+    .set({ revokedAt: null, leftAt: null })
     .where(and(eq(memberships.id, memberId), eq(memberships.eventId, eventId)));
+}
+
+/**
+ * A guest leaves the mehfil. Their access ends at once (the personal link stops working) and the host sees
+ * that they left. The owner cannot leave; they delete the event instead.
+ */
+export async function leaveEvent(viewer: Membership): Promise<void> {
+  if (viewer.role === "owner") throw new ForbiddenError("The host can delete the event instead of leaving it");
+  const now = new Date();
+  await getDb()
+    .update(memberships)
+    .set({ revokedAt: now, leftAt: now })
+    .where(and(eq(memberships.id, viewer.id), eq(memberships.eventId, viewer.eventId), ne(memberships.role, "owner")));
 }
 
 /** Replace a guest's personal link (for example if it was shared by mistake). The old link stops working at once. */

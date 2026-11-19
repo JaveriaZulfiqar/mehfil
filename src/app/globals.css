@@ -5,9 +5,11 @@
   /* The look is bright and painted; keep it identical on devices set to dark mode. */
   color-scheme: light;
   --background: #ffffff;
+  /* The vivid colour behind every page (Shadi marigold by default). */
+  --backdrop: #ffc933;
   --surface: #ffffff;
   --foreground: #2b0610;
-  --muted: #6b3b45;
+  --muted: #5a2a35;
   --primary: #c8102e;
   --primary-foreground: #ffffff;
   --accent: #ffb400;
@@ -36,7 +38,7 @@
 }
 
 body {
-  background: var(--background);
+  background: var(--backdrop);
   color: var(--foreground);
   font-family: var(--font-body);
 }
@@ -88,6 +90,15 @@ h1, h2, h3 {
   border-width: 2px;
   border-color: color-mix(in srgb, var(--primary) 32%, white);
   box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 80%, white);
+}
+
+/* The vivid page colour with a faint field of painted dots, like truck paintwork. */
+.backdrop-art {
+  background-color: var(--backdrop);
+  background-image:
+    radial-gradient(circle at 10px 10px, rgb(255 255 255 / 0.38) 2.5px, transparent 3.5px),
+    radial-gradient(circle at 24px 24px, color-mix(in srgb, var(--c3) 22%, transparent) 2px, transparent 3px);
+  background-size: 28px 28px;
 }
 
 /* Soft colour wash for sections that should stand out from the white page. */

@@ -112,6 +112,26 @@ describe.skipIf(!RUN)("database flows", () => {
     expect(await m.members.getMemberByToken(owner.inviteToken)).not.toBeNull();
   });
 
+  it("lets a guest leave: the link stops working, the host sees it, the owner cannot leave, restore lets them back", async () => {
+    const { event, owner, guest } = await newEvent("dawat");
+    const g = await guest("Khala Rubina");
+
+    await m.members.leaveEvent(g);
+    expect(await m.members.getMemberByToken(g.inviteToken)).toBeNull();
+    const asHostSees = (await m.members.listHostMembers(event.id)).find((x) => x.id === g.id)!;
+    expect(asHostSees.leftAt).not.toBeNull();
+    expect(asHostSees.revokedAt).not.toBeNull();
+    // Others no longer see them in the guest list.
+    expect((await m.members.listPublicMembers(event.id)).some((x) => x.id === g.id)).toBe(false);
+
+    await expect(m.members.leaveEvent(owner)).rejects.toThrow(/delete the event/);
+    expect(await m.members.getMemberByToken(owner.inviteToken)).not.toBeNull();
+
+    await m.members.restoreMember(event.id, g.id);
+    expect(await m.members.getMemberByToken(g.inviteToken)).not.toBeNull();
+    expect((await m.members.listHostMembers(event.id)).find((x) => x.id === g.id)!.leftAt).toBeNull();
+  });
+
   it("only lets a member pick an avatar from their own pack", async () => {
     const { owner } = await newEvent("trip");
     await m.members.setMyAvatar(owner, "🚙");

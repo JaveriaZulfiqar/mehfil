@@ -13,8 +13,10 @@ export type ThemeKey =
 export type MotionPreset = "festive" | "playful" | "calm";
 
 export interface ThemeColors {
-  /** Page background. */
+  /** Fill for inputs and other small controls (white). */
   background: string;
+  /** The vivid colour behind every page; dark text stays readable on it. */
+  backdrop: string;
   /** Cards, chat area. Kept calm so text stays readable. */
   surface: string;
   /** Main text. */

@@ -4,6 +4,8 @@ import { Suspense, type ReactNode } from "react";
 import { ActionForm } from "@/components/action-form";
 import { Avatar, RoleBadge } from "@/components/avatar";
 import { EventNav } from "@/components/event-nav";
+import { Icon, type IconName } from "@/components/icons";
+import { LeaveButton } from "@/components/leave-button";
 import { Flower, HeroArt, Jhalar, TruckBand } from "@/components/truck-art";
 import { ThemedShell } from "@/components/themed-shell";
 import { AVATAR_PACKS } from "@/lib/avatar";
@@ -68,7 +70,11 @@ function Hero({
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               {chip ? <span className="rounded-full bg-white px-3 py-1 font-bold text-primary shadow">{chip}</span> : null}
               {date ? <span className="rounded-full bg-black/20 px-3 py-1">{formatEventDate(date)}</span> : null}
-              {location ? <span className="rounded-full bg-black/20 px-3 py-1">📍 {location}</span> : null}
+              {location ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-3 py-1">
+                  <Icon name="pin" size={14} /> {location}
+                </span>
+              ) : null}
             </div>
           </div>
           <HeroArt type={type} className="hidden h-36 w-56 shrink-0 sm:block" />
@@ -79,14 +85,14 @@ function Hero({
   );
 }
 
-function Tile({ href, icon, label, hint }: { href: string; icon: string; label: string; hint?: string }) {
+function Tile({ href, icon, label, hint }: { href: string; icon: IconName; label: string; hint?: string }) {
   return (
     <Link
       href={href}
       className="bg-surface border-border flex flex-col items-center gap-1 rounded-[var(--radius)] p-3 text-center transition hover:-translate-y-0.5"
     >
-      <span aria-hidden="true" className="text-3xl">
-        {icon}
+      <span className="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-[2px_2px_0_var(--accent)]">
+        <Icon name={icon} size={24} />
       </span>
       <span className="text-sm font-bold">{label}</span>
       {hint ? <span className="text-xs text-muted">{hint}</span> : null}
@@ -166,24 +172,24 @@ async function EventHome({ params }: { params: PageProps<"/e/[slug]">["params"] 
   const groomSide = members.filter((m) => m.side === "groom").length;
   const openQuestions = (questions ?? []).filter((q) => !q.answered).slice(0, 3);
 
-  const tiles: { href: string; icon: string; label: string; hint?: string }[] = [
-    { href: `/e/${slug}/photos`, icon: "📸", label: "Photos" },
-    { href: `/e/${slug}/chat`, icon: "💬", label: "Chat", hint: unreadChat ? "New messages" : undefined },
-    { href: `/e/${slug}/programme`, icon: "🗓️", label: "Programme", hint: subEvents.length ? `${subEvents.length} items` : undefined },
-    { href: `/e/${slug}/playlist`, icon: "🎵", label: "Playlist" },
+  const tiles: { href: string; icon: IconName; label: string; hint?: string }[] = [
+    { href: `/e/${slug}/photos`, icon: "camera", label: "Photos" },
+    { href: `/e/${slug}/chat`, icon: "chat", label: "Chat", hint: unreadChat ? "New messages" : undefined },
+    { href: `/e/${slug}/programme`, icon: "calendar", label: "Programme", hint: subEvents.length ? `${subEvents.length} items` : undefined },
+    { href: `/e/${slug}/playlist`, icon: "music", label: "Playlist" },
   ];
-  if (event.type === "trip") tiles.push({ href: `/e/${slug}/expenses`, icon: "🧾", label: "Hisaab" }, { href: `/e/${slug}/lists`, icon: "🎒", label: "Packing" });
-  if (event.type === "dawat") tiles.push({ href: `/e/${slug}/lists`, icon: "🍽️", label: "Menu" });
-  if (event.type === "seminar") tiles.push({ href: `/e/${slug}/questions`, icon: "🙋", label: "Q&A" });
-  if (event.type === "shadi" && host) tiles.push({ href: `/e/${slug}/gifts`, icon: "🎁", label: "Neondra" }, { href: `/e/${slug}/budget`, icon: "💰", label: "Budget" });
-  if (host) tiles.push({ href: `/e/${slug}/host`, icon: "👥", label: "Guests" });
+  if (event.type === "trip") tiles.push({ href: `/e/${slug}/expenses`, icon: "receipt", label: "Hisaab" }, { href: `/e/${slug}/lists`, icon: "backpack", label: "Packing" });
+  if (event.type === "dawat") tiles.push({ href: `/e/${slug}/lists`, icon: "food", label: "Menu" });
+  if (event.type === "seminar") tiles.push({ href: `/e/${slug}/questions`, icon: "help", label: "Q&A" });
+  if (event.type === "shadi" && host) tiles.push({ href: `/e/${slug}/gifts`, icon: "gift", label: "Neondra" }, { href: `/e/${slug}/budget`, icon: "wallet", label: "Budget" });
+  if (host) tiles.push({ href: `/e/${slug}/host`, icon: "users", label: "Guests" });
 
   return (
     <ThemedShell theme={theme}>
-      <EventNav slug={slug} type={event.type} host={host} active="home" unreadChat={unreadChat} />
+      <EventNav slug={slug} type={event.type} host={host} owner={viewer.role === "owner"} eventName={event.name} active="home" unreadChat={unreadChat} />
       <Hero type={event.type} theme={theme} name={event.name} date={event.startsAt} location={event.location} />
 
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 pb-32 pt-6">
         <section aria-label="Shortcuts" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {tiles.map((t) => (
             <Tile key={t.href} {...t} />
@@ -227,8 +233,8 @@ async function EventHome({ params }: { params: PageProps<"/e/[slug]">["params"] 
             {subEvents.length > 0 ? (
               <ol className="mt-2 space-y-1 text-sm">
                 {subEvents.slice(0, 4).map((s) => (
-                  <li key={s.id} dir="auto">
-                    🛣️ {s.name}
+                  <li key={s.id} dir="auto" className="flex items-center gap-2">
+                    <Icon name="road" size={16} className="shrink-0 text-primary" /> {s.name}
                     {s.startsAt ? <span className="text-muted"> · {formatEventDate(s.startsAt)}</span> : null}
                   </li>
                 ))}
@@ -263,8 +269,8 @@ async function EventHome({ params }: { params: PageProps<"/e/[slug]">["params"] 
             ) : (
               <ul className="space-y-1 text-sm">
                 {(list ?? []).slice(0, 6).map((i) => (
-                  <li key={i.id} dir="auto">
-                    🍛 {i.title} <span className="text-muted">· {i.assigneeName ? (i.mine ? "you" : i.assigneeName) : "nobody yet"}</span>
+                  <li key={i.id} dir="auto" className="flex items-center gap-2">
+                    <Icon name="food" size={16} className="shrink-0 text-primary" /> {i.title} <span className="text-muted">· {i.assigneeName ? (i.mine ? "you" : i.assigneeName) : "nobody yet"}</span>
                   </li>
                 ))}
               </ul>
@@ -331,6 +337,10 @@ async function EventHome({ params }: { params: PageProps<"/e/[slug]">["params"] 
               </li>
             ))}
           </ul>
+        </section>
+
+        <section aria-label="Leave" className="bg-surface border-border rounded-[var(--radius)] p-4">
+          <LeaveButton slug={slug} eventName={event.name} owner={viewer.role === "owner"} />
         </section>
       </main>
     </ThemedShell>

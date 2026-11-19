@@ -14,7 +14,7 @@ export function ThemedShell({
   return (
     <div
       style={themeToCssVars(theme) as CSSProperties}
-      className={`min-h-screen bg-background text-foreground ${className}`}
+      className={`backdrop-art min-h-screen text-foreground ${className}`}
       data-theme={theme.key}
     >
       {children}

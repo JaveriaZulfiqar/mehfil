@@ -134,7 +134,7 @@ async function HostDashboard({ params }: { params: PageProps<"/e/[slug]/host">["
                     {m.side ? (
                       <span className="text-xs text-muted">{m.side === "bride" ? "Bride side" : "Groom side"}</span>
                     ) : null}
-                    <span className="text-xs text-muted">{revoked ? "Link revoked" : RSVP_LABEL[m.rsvp]}</span>
+                    <span className="text-xs text-muted">{m.leftAt ? "Left the mehfil" : revoked ? "Link revoked" : RSVP_LABEL[m.rsvp]}</span>
                   </div>
                   {!revoked && m.role !== "owner" ? (
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -173,7 +173,7 @@ async function HostDashboard({ params }: { params: PageProps<"/e/[slug]/host">["
                     <form action={restoreMemberAction.bind(null, slug)} className="mt-2">
                       <input type="hidden" name="memberId" value={m.id} />
                       <button type="submit" className="rounded-full border border-border px-3 py-1 text-xs">
-                        Restore access
+                        {m.leftAt ? "Let back in" : "Restore access"}
                       </button>
                     </form>
                   ) : null}

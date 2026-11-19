@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Icon } from "@/components/icons";
 
 /** Shown when something unexpected breaks. The technical detail stays in the server logs, not on screen. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -9,12 +10,12 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="backdrop-art min-h-screen">
       <div className="truck-band" aria-hidden="true" />
       <main className="mx-auto max-w-md px-4 py-16 text-center">
-        <p aria-hidden="true" className="text-6xl">
-          🚧
-        </p>
+        <span className="mx-auto grid size-20 place-items-center rounded-full bg-primary text-primary-foreground shadow-[4px_4px_0_var(--c2)]">
+          <Icon name="warning" size={40} />
+        </span>
         <h1 className="mt-2 text-3xl font-extrabold">Kuch gadbad ho gayi</h1>
         <p className="mt-2 text-muted">Something went wrong on our side. Your data is safe. Please try again.</p>
         {error.digest ? <p className="mt-1 text-xs text-muted">Reference: {error.digest}</p> : null}

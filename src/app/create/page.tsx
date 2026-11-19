@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { Icon } from "@/components/icons";
 import { HeroArt, Jhalar, TruckBand } from "@/components/truck-art";
 import { EVENT_TYPES, THEMES, themeToCssVars } from "@/themes";
 import type { CSSProperties } from "react";
@@ -11,24 +12,20 @@ export const metadata: Metadata = { title: "Create an event · Mehfil" };
 const input =
   "mt-1 w-full rounded-[var(--radius)] border-2 border-border bg-white px-3 py-2 text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary";
 
-const BLURB: Record<string, { emoji: string; what: string; has: string }> = {
+const BLURB: Record<string, { what: string; has: string }> = {
   shadi: {
-    emoji: "💍",
     what: "Mehndi, barat, walima",
     has: "Each function in its own colours, Neondra gift ledger, budget, bride and groom sides",
   },
   trip: {
-    emoji: "🚙",
     what: "Road trips and tours",
     has: "Itinerary, shared expenses with settle-up, packing list, trip playlist",
   },
   seminar: {
-    emoji: "🎤",
     what: "Seminars and conferences",
     has: "Timed sessions, speaker badges, audience Q&A with upvotes, photos",
   },
   dawat: {
-    emoji: "🍛",
     what: "Family dawats and get-togethers",
     has: "Who is bringing which dish, RSVPs, group chat, photo album",
   },
@@ -36,7 +33,7 @@ const BLURB: Record<string, { emoji: string; what: string; has: string }> = {
 
 export default function CreateEventPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="backdrop-art min-h-screen">
       <TruckBand />
       <header className="hero-art px-4 py-8 text-center">
         <p className="text-sm font-semibold uppercase tracking-widest opacity-95">Mehfil · <span lang="ur">محفل</span></p>
@@ -67,7 +64,7 @@ export default function CreateEventPage() {
                     <div className="hero-art flex items-center gap-2 px-3 py-2">
                       <div className="min-w-0 flex-1">
                         <p className="text-xl font-extrabold leading-tight">
-                          {b.emoji} {theme.label} <span lang="ur" className="text-base">{theme.labelUrdu}</span>
+                          {theme.label} <span lang="ur" className="text-base">{theme.labelUrdu}</span>
                         </p>
                         <p className="text-xs opacity-95">{b.what}</p>
                       </div>
@@ -76,7 +73,7 @@ export default function CreateEventPage() {
                     <div className="truck-band" aria-hidden="true" />
                     <p className="p-3 text-sm text-foreground">{b.has}</p>
                     <span className="absolute right-2 top-2 hidden size-6 place-items-center rounded-full bg-white text-sm font-bold text-[var(--primary)] shadow peer-checked:grid" aria-hidden="true">
-                      ✓
+                      <Icon name="check" size={14} />
                     </span>
                   </label>
                 );

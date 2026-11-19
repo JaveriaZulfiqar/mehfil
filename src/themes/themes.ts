@@ -6,7 +6,7 @@ const bodyFont = '"Inter Variable", "Noto Nastaliq Urdu Variable", system-ui, sa
 
 /**
  * Themes are plain data. Components never hard-code colours; they read the CSS variables produced by
- * `themeToCssVars`. The look is Pakistani jingle-truck art: pure white pages, bright saturated colours,
+ * `themeToCssVars`. The look is Pakistani jingle-truck art: a vivid backdrop behind white cards, bright saturated colours,
  * thick borders. `primary` is always dark enough for white text; the louder colours live in `palette`
  * and `accent`, which are decoration only.
  */
@@ -22,9 +22,10 @@ export const THEMES: Record<ThemeKey, Theme> = {
     labelUrdu: "شادی",
     colors: {
       background: "#ffffff",
+      backdrop: "#ffc933",
       surface: "#ffffff",
       foreground: "#2b0610",
-      muted: "#6b3b45",
+      muted: "#5a2a35",
       primary: "#c8102e",
       primaryForeground: "#ffffff",
       accent: "#ffb400",
@@ -43,9 +44,10 @@ export const THEMES: Record<ThemeKey, Theme> = {
     labelUrdu: "مہندی",
     colors: {
       background: "#ffffff",
+      backdrop: "#9be15d",
       surface: "#ffffff",
       foreground: "#12301a",
-      muted: "#47684d",
+      muted: "#2f4f36",
       primary: "#0e7c36",
       primaryForeground: "#ffffff",
       accent: "#ffc20a",
@@ -64,9 +66,10 @@ export const THEMES: Record<ThemeKey, Theme> = {
     labelUrdu: "بارات",
     colors: {
       background: "#ffffff",
+      backdrop: "#ff9468",
       surface: "#ffffff",
       foreground: "#2b0610",
-      muted: "#6b3b45",
+      muted: "#5a2a35",
       primary: "#a3081f",
       primaryForeground: "#ffffff",
       accent: "#f5b400",
@@ -85,9 +88,10 @@ export const THEMES: Record<ThemeKey, Theme> = {
     labelUrdu: "ولیمہ",
     colors: {
       background: "#ffffff",
+      backdrop: "#ff9fd0",
       surface: "#ffffff",
       foreground: "#2a1a24",
-      muted: "#6e5260",
+      muted: "#5a3b4b",
       primary: "#a8286a",
       primaryForeground: "#ffffff",
       accent: "#e9b44c",
@@ -106,9 +110,10 @@ export const THEMES: Record<ThemeKey, Theme> = {
     labelUrdu: "سفر",
     colors: {
       background: "#ffffff",
+      backdrop: "#4fc3f7",
       surface: "#ffffff",
       foreground: "#0b2540",
-      muted: "#456079",
+      muted: "#1f3d5c",
       primary: "#1565d8",
       primaryForeground: "#ffffff",
       accent: "#ff8a00",
@@ -127,9 +132,10 @@ export const THEMES: Record<ThemeKey, Theme> = {
     labelUrdu: "سیمینار",
     colors: {
       background: "#ffffff",
+      backdrop: "#b9a8ff",
       surface: "#ffffff",
       foreground: "#1a1440",
-      muted: "#53507a",
+      muted: "#3a3668",
       primary: "#4a32c9",
       primaryForeground: "#ffffff",
       accent: "#ffc400",
@@ -148,9 +154,10 @@ export const THEMES: Record<ThemeKey, Theme> = {
     labelUrdu: "دعوت",
     colors: {
       background: "#ffffff",
+      backdrop: "#ffb23f",
       surface: "#ffffff",
       foreground: "#12301c",
-      muted: "#47684f",
+      muted: "#2f4f36",
       primary: "#0f7a3a",
       primaryForeground: "#ffffff",
       accent: "#ff9f1c",

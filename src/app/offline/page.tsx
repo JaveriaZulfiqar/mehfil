@@ -4,7 +4,7 @@ export const metadata = { title: "Offline · Mehfil" };
 
 export default function OfflinePage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="backdrop-art min-h-screen">
       <TruckBand />
       <header className="hero-art px-4 py-10 text-center">
         <h1 className="text-4xl font-extrabold">You are offline</h1>

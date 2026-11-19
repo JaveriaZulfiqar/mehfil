@@ -8,7 +8,7 @@ import { friendlyError } from "@/server/errors";
 import { deleteEvent, updateEvent } from "@/server/event-admin";
 import { ForbiddenError } from "@/server/forbidden";
 import { addListItem, deleteListItem, toggleClaim, toggleDone } from "@/server/lists";
-import { restoreMember, rotateInviteToken, setMyAvatar, updateMember } from "@/server/members";
+import { leaveEvent, restoreMember, rotateInviteToken, setMyAvatar, updateMember } from "@/server/members";
 import { askQuestion, deleteQuestion, toggleAnswered, toggleQuestionVote } from "@/server/questions";
 import { clearSessionCookie, requireHost, requireViewer } from "@/server/session";
 import type { FormState } from "./actions";
@@ -66,6 +66,21 @@ export async function deleteEventAction(slug: string, _prev: FormState, formData
   }
   await clearSessionCookie(slug);
   redirect(`/?deleted=${encodeURIComponent(name)}`);
+}
+
+/** Any member except the owner can leave. Their link stops working and the cookie is cleared. */
+export async function leaveEventAction(slug: string): Promise<void> {
+  let name: string;
+  try {
+    const { event, viewer } = await requireViewer(slug);
+    await leaveEvent(viewer);
+    name = event.name;
+  } catch (err) {
+    friendlyError(err);
+    redirect(`/e/${slug}`);
+  }
+  await clearSessionCookie(slug);
+  redirect(`/?left=${encodeURIComponent(name)}`);
 }
 
 /* ---------- Guests ---------- */

@@ -32,6 +32,7 @@ export function themeToCssVars(theme: Theme): Record<`--${string}`, string> {
   const c = theme.colors;
   return {
     "--background": c.background,
+    "--backdrop": c.backdrop,
     "--surface": c.surface,
     "--foreground": c.foreground,
     "--muted": c.muted,
