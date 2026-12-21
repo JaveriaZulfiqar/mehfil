@@ -3,8 +3,8 @@
 **Ek QR, poori mehfil.** One home for any Pakistani gathering: shadi, trip, seminar or family dawat. Full-quality
 photos from everyone, team chat without sharing phone numbers, the schedule and the hisaab, all themed to the occasion.
 
-> Status: feature-complete and tested locally (unit tests, database integration tests, CI); deploy it to Vercel with the variables in `.env.example`. See [docs/PLAN.md](docs/PLAN.md) for the phases and
-> the stack and limits.
+> **Live demo:** https://mehfil-nu-coral.vercel.app · Feature-complete and tested (unit tests, database integration tests, CI).
+> See [docs/PLAN.md](docs/PLAN.md) for the phases, the stack and the limits.
 
 ## Stack
 
