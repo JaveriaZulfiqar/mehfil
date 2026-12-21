@@ -2,6 +2,7 @@ import { Suspense, type CSSProperties } from "react";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { HeroArt, Jhalar, TruckBand } from "@/components/truck-art";
+import { QrMascot } from "@/components/mascot";
 import { EVENT_TYPES, THEMES, themeToCssVars } from "@/themes";
 import { ThemePreview } from "./theme-preview";
 
@@ -21,95 +22,170 @@ async function DeletedNotice({ searchParams }: { searchParams: PageProps<"/">["s
   const left = typeof sp.left === "string" ? sp.left.slice(0, 80) : null;
   if (!deleted && !left) return null;
   return (
-    <p role="status" className="mx-auto mt-4 max-w-md rounded-full bg-white px-4 py-2 text-sm font-semibold text-foreground">
+    <p role="status" className="mx-auto mt-4 max-w-md rounded-full border-[3px] border-foreground bg-white px-4 py-2 text-sm font-bold text-foreground shadow-[3px_3px_0_var(--foreground)]">
       {deleted ? <>“{deleted}” was deleted.</> : <>You left “{left}”.</>}
     </p>
   );
 }
 
+const STEPS = [
+  { n: "1", title: "Create", text: "Pick shadi, safar, seminar or dawat. Name it, add the functions. Two minutes." },
+  { n: "2", title: "Share the QR", text: "Print it or send it on WhatsApp. Every guest gets their own magic link. No sign-up." },
+  { n: "3", title: "Everyone joins in", text: "Photos, chat, playlist, programme and hisaab, all in one themed place on their phone." },
+];
+
+const FLOATERS: { text: string; cls: string; tilt: string }[] = [
+  { text: "No accounts", cls: "left-0 top-6", tilt: "-6deg" },
+  { text: "Full-quality photos", cls: "right-0 top-24", tilt: "5deg" },
+  { text: "Phone numbers stay private", cls: "bottom-6 left-2", tilt: "3deg" },
+];
+
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <div className="backdrop-art min-h-screen">
       <TruckBand />
-      <header className="hero-art px-4 pb-8 pt-10 text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] opacity-95">
-          Mehfil · <span lang="ur">محفل</span>
-        </p>
-        <h1 className="mx-auto mt-2 max-w-3xl text-5xl font-extrabold leading-tight drop-shadow sm:text-6xl">Ek QR, poori mehfil.</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-lg opacity-95">
-          One home for any Pakistani gathering: shadi, safar, seminar or dawat. Photos from everyone, chat, schedule and hisaab, all
-          painted in the colours of the occasion.
-        </p>
-        <Link
-          href="/create"
-          className="mt-6 inline-block rounded-full bg-white px-8 py-3 text-lg font-extrabold text-primary shadow-[4px_4px_0_var(--c2)] transition hover:-translate-y-0.5"
-        >
-          Create an event
-        </Link>
-        <Suspense>
-          <DeletedNotice searchParams={searchParams} />
-        </Suspense>
+      <header className="hero-art overflow-hidden px-4 pb-10 pt-8">
+        <div className="mx-auto grid max-w-5xl items-center gap-6 md:grid-cols-[1.15fr_.85fr]">
+          <div className="text-center md:text-left">
+            <span className="sticker" style={{ ["--tilt" as string]: "-4deg" }}>
+              Mehfil · <span lang="ur">محفل</span>
+            </span>
+            <h1 className="pop-title mt-4 text-5xl font-bold leading-[1.02] text-white sm:text-7xl">
+              Ek QR,
+              <br />
+              poori <span className="text-[var(--c2)]">mehfil.</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-lg font-medium md:text-xl">
+              One home for any Pakistani gathering: shadi, safar, seminar or dawat. Photos from everyone, chat, schedule and hisaab,
+              all painted in the colours of the occasion.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
+              <Link
+                href="/create"
+                className="rounded-full border-[3px] border-foreground bg-white px-8 py-3 text-lg font-extrabold text-foreground shadow-[5px_5px_0_var(--foreground)] transition hover:-translate-y-0.5 hover:-rotate-1 hover:shadow-[7px_8px_0_var(--foreground)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--foreground)]"
+              >
+                Create an event
+              </Link>
+              <a
+                href="#how"
+                className="rounded-full border-[3px] border-foreground bg-[var(--c2)] px-6 py-3 text-lg font-extrabold text-foreground shadow-[5px_5px_0_var(--foreground)] transition hover:-translate-y-0.5 hover:rotate-1"
+              >
+                How it works
+              </a>
+            </div>
+            <Suspense>
+              <DeletedNotice searchParams={searchParams} />
+            </Suspense>
+          </div>
+          <div className="relative mx-auto h-72 w-full max-w-sm sm:h-80" aria-hidden="true">
+            <QrMascot className="animate-bob mx-auto h-full drop-shadow-[0_6px_0_rgba(0,0,0,.15)]" />
+            {FLOATERS.map((f) => (
+              <span key={f.text} className={`sticker absolute ${f.cls} bg-white text-sm`} style={{ ["--tilt" as string]: f.tilt }}>
+                {f.text}
+              </span>
+            ))}
+          </div>
+        </div>
       </header>
       <Jhalar />
 
-      <main className="mx-auto flex max-w-5xl flex-col gap-14 px-4 py-12">
+      <main className="mx-auto flex max-w-5xl flex-col gap-16 px-4 py-14">
         <section aria-labelledby="four-h">
-          <h2 id="four-h" className="text-center text-3xl font-extrabold">
-            Four kinds of mehfil, four looks
+          <h2 id="four-h" className="pop-title text-center text-4xl font-bold text-white">
+            Pick your mehfil
           </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {EVENT_TYPES.map((t) => {
+          <p className="mt-1 text-center text-lg font-semibold">Four kinds of gathering, four colour worlds.</p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {EVENT_TYPES.map((t, i) => {
               const theme = THEMES[t];
               return (
                 <Link
                   key={t}
                   href="/create"
-                  style={themeToCssVars(theme) as CSSProperties}
-                  className="block overflow-hidden rounded-[var(--radius)] border-4 border-[var(--primary)] bg-white shadow-[4px_4px_0_var(--accent)] transition hover:-translate-y-1"
+                  style={{ ...(themeToCssVars(theme) as CSSProperties), rotate: i % 2 ? "1.2deg" : "-1.2deg" }}
+                  className="block overflow-hidden rounded-[var(--radius)] border-[3px] border-[var(--foreground)] bg-white shadow-[6px_6px_0_var(--foreground)] transition hover:-translate-y-1.5 hover:rotate-0 hover:shadow-[9px_10px_0_var(--foreground)]"
                 >
                   <div className="hero-art px-3 pb-1 pt-3">
-                    <p className="text-xl font-extrabold">
+                    <p className="text-2xl font-bold">
                       {theme.label} <span lang="ur">{theme.labelUrdu}</span>
                     </p>
                     <HeroArt type={t} className="mx-auto h-28 w-44" />
                   </div>
                   <div className="truck-band" aria-hidden="true" />
-                  <p className="p-3 text-sm font-medium text-foreground">{theme.tagline}</p>
+                  <p className="p-3 text-sm font-semibold text-foreground">{theme.tagline}</p>
                 </Link>
               );
             })}
           </div>
         </section>
 
+        <section id="how" aria-labelledby="how-h" className="scroll-mt-6">
+          <h2 id="how-h" className="pop-title text-center text-4xl font-bold text-white">
+            Three steps to a mehfil
+          </h2>
+          <ol className="mt-8 grid gap-6 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li
+                key={s.n}
+                className="bg-surface border-border relative rounded-[var(--radius)] p-5 pt-8"
+                style={{ rotate: ["-1deg", ".8deg", "-.6deg"][i] }}
+              >
+                <span
+                  className="sticker absolute -left-3 -top-6 !flex size-12 items-center justify-center !rounded-full !p-0 text-2xl"
+                  style={{ ["--tilt" as string]: "-8deg", background: `var(--c${i + 1})`, color: "#fff" }}
+                >
+                  {s.n}
+                </span>
+                <h3 className="text-2xl font-bold">{s.title}</h3>
+                <p className="mt-1 text-sm font-medium text-muted">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <section aria-labelledby="try-h" className="flex flex-col items-center gap-4">
-          <h2 id="try-h" className="text-3xl font-extrabold">
+          <h2 id="try-h" className="pop-title text-center text-4xl font-bold text-white">
             See the chat in each theme
           </h2>
           <ThemePreview />
         </section>
 
         <section aria-labelledby="feat-h">
-          <h2 id="feat-h" className="text-center text-3xl font-extrabold">
+          <h2 id="feat-h" className="pop-title text-center text-4xl font-bold text-white">
             Everything one mehfil needs
           </h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <li key={f.title} className="bg-surface border-border rounded-[var(--radius)] p-4">
-                <span className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-[2px_2px_0_var(--accent)]">
-                  <Icon name={f.icon} size={22} />
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, i) => (
+              <li key={f.title} className="bg-surface border-border rounded-[var(--radius)] p-5" style={{ rotate: ["-.8deg", ".6deg", "-.4deg"][i % 3] }}>
+                <span
+                  className="grid size-12 place-items-center rounded-2xl border-[3px] border-foreground text-white shadow-[3px_3px_0_var(--foreground)]"
+                  style={{ background: `var(--c${(i % 4) + 1})`, rotate: i % 2 ? "6deg" : "-6deg" }}
+                >
+                  <Icon name={f.icon} size={24} />
                 </span>
-                <h3 className="mt-1 text-lg font-bold">{f.title}</h3>
-                <p className="text-sm text-muted">{f.text}</p>
+                <h3 className="mt-3 text-xl font-bold">{f.title}</h3>
+                <p className="mt-1 text-sm font-medium text-muted">{f.text}</p>
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="bg-surface border-border rounded-[var(--radius)] p-8 text-center">
+          <h2 className="text-3xl font-bold sm:text-4xl">Ready to host?</h2>
+          <p className="mt-1 font-medium text-muted">It takes two minutes and your guests never make an account.</p>
+          <Link
+            href="/create"
+            className="bg-primary text-primary-foreground mt-5 inline-block rounded-full px-8 py-3 text-lg font-extrabold"
+          >
+            Create an event
+          </Link>
         </section>
       </main>
 
       <Jhalar className="rotate-180" />
       <footer className="hero-art px-4 py-6 text-center text-sm">
-        <p className="font-semibold">Mehfil · محفل</p>
-        <p className="opacity-95">Phone numbers are only used for invites and are never shown to other guests. Chat is not end-to-end encrypted.</p>
+        <p className="text-lg font-bold">Mehfil · محفل</p>
+        <p className="font-medium opacity-95">Phone numbers are only used for invites and are never shown to other guests. Chat is not end-to-end encrypted.</p>
       </footer>
       <TruckBand />
     </div>

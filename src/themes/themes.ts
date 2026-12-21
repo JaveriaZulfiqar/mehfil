@@ -1,7 +1,7 @@
 import type { Palette, Theme, ThemeKey } from "./types";
 
 // Fonts are self-hosted and loaded once in the root layout (@fontsource packages).
-const headingFont = '"Baloo 2", "Poppins", system-ui, sans-serif';
+const headingFont = '"Fredoka Variable", "Baloo 2", "Poppins", system-ui, sans-serif';
 const bodyFont = '"Inter Variable", "Noto Nastaliq Urdu Variable", system-ui, sans-serif';
 
 /**

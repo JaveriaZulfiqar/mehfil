@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 // Fonts are self-hosted (no build-time call to Google Fonts), so builds work offline and on Vercel.
 import "@fontsource-variable/inter";
+import "@fontsource-variable/fredoka";
 import "@fontsource-variable/noto-nastaliq-urdu";
 import "@fontsource/baloo-2/600.css";
 import "@fontsource/baloo-2/700.css";

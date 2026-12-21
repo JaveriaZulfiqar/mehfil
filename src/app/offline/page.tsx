@@ -7,7 +7,7 @@ export default function OfflinePage() {
     <div className="backdrop-art min-h-screen">
       <TruckBand />
       <header className="hero-art px-4 py-10 text-center">
-        <h1 className="text-4xl font-extrabold">You are offline</h1>
+        <h1 className="text-5xl pop-title font-bold text-white">You are offline</h1>
         <p className="mt-2 opacity-95">Mehfil needs the internet to show your event.</p>
       </header>
       <Jhalar />

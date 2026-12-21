@@ -14,7 +14,7 @@ export default function InviteInvalidPage() {
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-white text-primary shadow-[3px_3px_0_var(--c2)]">
           <Icon name="lock" size={30} />
         </span>
-        <h1 className="mt-3 text-4xl font-extrabold">Yeh link kaam nahi kar raha</h1>
+        <h1 className="mt-3 text-5xl pop-title font-bold text-white">Yeh link kaam nahi kar raha</h1>
         <p className="mt-1 opacity-95">This invite link is not valid any more.</p>
       </header>
       <Jhalar />

@@ -19,7 +19,7 @@
   --c3: #d6247a;
   --c4: #0a9b4b;
   --radius: 1.25rem;
-  --font-heading: "Baloo 2", "Poppins", system-ui, sans-serif;
+  --font-heading: "Fredoka Variable", "Baloo 2", "Poppins", system-ui, sans-serif;
   --font-body: "Inter Variable", "Noto Nastaliq Urdu Variable", system-ui, sans-serif;
 }
 
@@ -53,58 +53,98 @@ h1, h2, h3 {
   line-height: 2;
 }
 
-/* ---------- Jingle-truck art ---------- */
+/* ---------- Sticker-pop party ---------- */
+/* Everything is drawn like a sticker: a thick ink outline, a hard offset shadow, and a little tilt on hover.
+ * "Ink" is the theme's own dark text colour, so every event type keeps its own colour world. */
 
-/* A band of the theme's four colours, like the painted stripe along a truck. */
-.truck-band {
-  height: 8px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--c1) 0 28px,
-    var(--c2) 28px 56px,
-    var(--c3) 56px 84px,
-    var(--c4) 84px 112px
-  );
+/* Confetti over the vivid page colour: stars, plus signs, dots and squiggles, all drawn in white and ink. */
+.backdrop-art {
+  background-color: var(--backdrop);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='white' fill-opacity='.55'%3E%3Cpath d='M30 22l3.2 8.2 8.8 .6-6.8 5.6 2.2 8.6-7.4-4.8-7.4 4.8 2.2-8.6-6.8-5.6 8.8-.6z'/%3E%3Cpath d='M170 150l2.6 6.6 7 .5-5.4 4.4 1.8 6.9-6-3.8-6 3.8 1.8-6.9-5.4-4.4 7-.5z'/%3E%3Ccircle cx='120' cy='40' r='5'/%3E%3Ccircle cx='60' cy='170' r='4'/%3E%3Ccircle cx='210' cy='60' r='3.5'/%3E%3C/g%3E%3Cg fill='none' stroke='white' stroke-opacity='.6' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M138 110q8-9 16 0t16 0'/%3E%3Cpath d='M20 120q7-8 14 0t14 0'/%3E%3C/g%3E%3Cg stroke='black' stroke-opacity='.16' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M92 86v12M86 92h12'/%3E%3Cpath d='M196 206v12M190 212h12'/%3E%3Cpath d='M18 214v10M13 219h10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 240px 240px;
 }
 
-/* Hanging scalloped bunting (jhalar) along the bottom edge of a header. */
-.jhalar {
-  height: 16px;
-  background:
-    radial-gradient(circle at 14px 0, var(--c2) 13px, transparent 14px) 0 0 / 28px 16px repeat-x,
-    radial-gradient(circle at 0 0, var(--c3) 13px, transparent 14px) 0 0 / 56px 16px repeat-x;
-}
-
-/* The header wash: theme colour with a field of tiny painted flowers. */
+/* Page header: the theme colour, big and flat, boxed in ink. */
 .hero-art {
   position: relative;
   color: var(--primary-foreground);
+  border-bottom: 4px solid var(--foreground);
   background:
-    radial-gradient(circle at 12px 12px, color-mix(in srgb, var(--c2) 70%, transparent) 3px, transparent 4px) 0 0 / 36px 36px,
-    radial-gradient(circle at 30px 30px, color-mix(in srgb, var(--c3) 60%, transparent) 2.5px, transparent 3.5px) 0 0 / 36px 36px,
-    linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--c3)));
+    radial-gradient(circle at 16px 16px, color-mix(in srgb, var(--c2) 80%, transparent) 4px, transparent 5px) 0 0 / 44px 44px,
+    radial-gradient(circle at 38px 38px, color-mix(in srgb, var(--c3) 70%, transparent) 3px, transparent 4px) 0 0 / 44px 44px,
+    linear-gradient(120deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--c3)));
 }
 
-/* Cards get the painted-panel look: a bold border and a hard offset shadow. */
+/* A ribbon of the theme's four colours, ink-boxed, like a party banner. */
+.truck-band {
+  height: 14px;
+  border-block: 3px solid var(--foreground);
+  background: repeating-linear-gradient(90deg, var(--c1) 0 26px, var(--c2) 26px 52px, var(--c3) 52px 78px, var(--c4) 78px 104px);
+}
+
+/* Pennant bunting (jhalar): triangles in the four colours hanging off a string. */
+.jhalar {
+  height: 22px;
+  border-top: 3px solid var(--foreground);
+  background:
+    conic-gradient(from 150deg at 50% 0, var(--c1) 0 60deg, transparent 60deg) -45px 0 / 120px 100% repeat-x,
+    conic-gradient(from 150deg at 50% 0, var(--c2) 0 60deg, transparent 60deg) -15px 0 / 120px 100% repeat-x,
+    conic-gradient(from 150deg at 50% 0, var(--c3) 0 60deg, transparent 60deg) 15px 0 / 120px 100% repeat-x,
+    conic-gradient(from 150deg at 50% 0, var(--c4) 0 60deg, transparent 60deg) 45px 0 / 120px 100% repeat-x;
+}
+
+/* Cards are stickers: ink outline and a hard shadow, and the ones you can tap lift on hover. */
 .bg-surface.border-border {
-  border-width: 2px;
-  border-color: color-mix(in srgb, var(--primary) 32%, white);
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 80%, white);
+  border-width: 3px;
+  border-color: var(--foreground);
+  box-shadow: 5px 5px 0 var(--foreground);
 }
+a.bg-surface.border-border, a.block.bg-white { transition: transform .15s ease, box-shadow .15s ease; }
+a.bg-surface.border-border:hover { transform: translate(-2px, -3px) rotate(-.6deg); box-shadow: 8px 9px 0 var(--foreground); }
 
-/* The vivid page colour with a faint field of painted dots, like truck paintwork. */
-.backdrop-art {
-  background-color: var(--backdrop);
-  background-image:
-    radial-gradient(circle at 10px 10px, rgb(255 255 255 / 0.38) 2.5px, transparent 3.5px),
-    radial-gradient(circle at 24px 24px, color-mix(in srgb, var(--c3) 22%, transparent) 2px, transparent 3px);
-  background-size: 28px 28px;
+/* Buttons are pressable stickers. Anything painted with the primary colour gets the outline and the squish. */
+.bg-primary {
+  border: 2.5px solid var(--foreground);
+  box-shadow: 3px 3px 0 var(--foreground);
+  transition: transform .12s ease, box-shadow .12s ease;
 }
+button.bg-primary:hover:not(:disabled), a.bg-primary:hover {
+  transform: translate(-1px, -2px) rotate(-1deg);
+  box-shadow: 5px 6px 0 var(--foreground);
+}
+button.bg-primary:active:not(:disabled), a.bg-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--foreground); }
+nav.bg-primary { border: 0; border-top: 4px solid var(--foreground); box-shadow: none; }
 
-/* Soft colour wash for sections that should stand out from the white page. */
-.wash {
-  background: color-mix(in srgb, var(--accent) 12%, white);
+/* Chunky inputs. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea {
+  border: 2.5px solid var(--foreground);
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--foreground) 85%, transparent);
 }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; box-shadow: 4px 4px 0 var(--accent); }
+
+/* Reusable pop pieces. */
+.sticker {
+  display: inline-block;
+  border: 2.5px solid var(--foreground);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--foreground);
+  padding: .2rem .8rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--foreground);
+  transform: rotate(var(--tilt, -3deg));
+}
+.pop-title { font-family: var(--font-heading); text-shadow: 3px 3px 0 var(--foreground); -webkit-text-stroke: 1.5px var(--foreground); paint-order: stroke fill; }
+.wash { background: color-mix(in srgb, var(--accent) 14%, white); }
+
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+.animate-bob { animation: bob 3.2s ease-in-out infinite; }
+@keyframes pop-in { 0% { transform: scale(.6) rotate(-8deg); opacity: 0; } 70% { transform: scale(1.08) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+.animate-pop-in { animation: pop-in .55s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.animate-blink { animation: blink 4s infinite; transform-box: fill-box; transform-origin: center; }
 
 /* Buttons feel pressable. */
 button:not(:disabled), [role="tab"], summary { cursor: pointer; }

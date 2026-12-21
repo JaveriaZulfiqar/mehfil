@@ -7,7 +7,7 @@ export default function NotFound() {
       <TruckBand />
       <header className="hero-art px-4 py-10 text-center">
         <HeroArt type="trip" className="mx-auto h-28 w-44" />
-        <h1 className="mt-2 text-4xl font-extrabold">Raasta nahi mila</h1>
+        <h1 className="mt-2 text-5xl pop-title font-bold text-white">Raasta nahi mila</h1>
         <p className="mt-1 opacity-95">This page does not exist, or it is not for you.</p>
       </header>
       <Jhalar />

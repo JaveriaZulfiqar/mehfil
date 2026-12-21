@@ -37,7 +37,7 @@ export default function CreateEventPage() {
       <TruckBand />
       <header className="hero-art px-4 py-8 text-center">
         <p className="text-sm font-semibold uppercase tracking-widest opacity-95">Mehfil · <span lang="ur">محفل</span></p>
-        <h1 className="mt-1 text-4xl font-extrabold drop-shadow">Create an event</h1>
+        <h1 className="pop-title mt-1 text-5xl font-bold text-white">Create an event</h1>
         <p className="mt-1 opacity-95">Pick the occasion. Mehfil sets up the colours, functions and tools to match.</p>
       </header>
       <Jhalar />
